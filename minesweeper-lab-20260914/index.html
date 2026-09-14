@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>扫雷实验室</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter,system-ui,sans-serif; background:#08110f; color:#e8f5ec; }
+    * { box-sizing:border-box; }
+    body { min-height:100vh; margin:0; display:grid; place-items:center; background:radial-gradient(circle at 20% 10%,#21493d 0,transparent 35%),linear-gradient(145deg,#07100e,#101b17); }
+    main { width:min(94vw,620px); padding:26px; border:1px solid #83d7a62f; border-radius:24px; background:#0d1915dd; box-shadow:0 30px 80px #0008; backdrop-filter:blur(14px); }
+    header { display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:22px; }
+    h1 { margin:0; font-size:clamp(25px,6vw,42px); letter-spacing:-.05em; }
+    h1 span { color:#a9efbd; }
+    header p { margin:6px 0 0; color:#769387; font:11px ui-monospace,monospace; letter-spacing:.12em; }
+    button { border:0; cursor:pointer; }
+    #reset { padding:11px 15px; border-radius:12px; color:#092015; background:#a9efbd; font-weight:800; }
+    .status { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+    .status div { padding:12px 14px; border:1px solid #ffffff10; border-radius:13px; background:#ffffff05; }
+    .status small { display:block; margin-bottom:4px; color:#648075; font:9px ui-monospace,monospace; letter-spacing:.1em; }
+    .status strong { font:800 18px ui-monospace,monospace; }
+    #board { display:grid; grid-template-columns:repeat(9,1fr); gap:4px; padding:8px; border:1px solid #ffffff0d; border-radius:16px; background:#050b09; touch-action:manipulation; }
+    .cell { aspect-ratio:1; display:grid; place-items:center; min-width:0; border:1px solid #94cda220; border-radius:8px; color:#dff9e7; background:linear-gradient(145deg,#183229,#10241d); font:900 clamp(11px,3.4vw,18px) ui-monospace,monospace; box-shadow:inset 0 1px #ffffff10; }
+    .cell:hover { background:#204436; }
+    .cell.open { border-color:transparent; background:#0a1511; box-shadow:none; }
+    .cell.flag { color:#ffd67a; }
+    .cell.mine { color:#ff7d7d; background:#391d1d; }
+    .n1 { color:#75c9ff; } .n2 { color:#a9efbd; } .n3 { color:#ff9e88; } .n4 { color:#c8a5ff; }
+    .help { margin:15px 2px 0; color:#70877e; font-size:11px; line-height:1.7; text-align:center; }
+    @media (max-width:480px) { main { padding:16px; border-radius:18px; } .status div { padding:10px; } .cell { border-radius:5px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><div><h1>扫雷<span>实验室</span></h1><p>MINESWEEPER / 9 × 9</p></div><button id="reset">重新开始</button></header>
+    <section class="status"><div><small>剩余雷数</small><strong id="left">10</strong></div><div><small>用时</small><strong><span id="time">0</span>s</strong></div><div><small>状态</small><strong id="state">待命</strong></div></section>
+    <div id="board" aria-label="扫雷棋盘"></div>
+    <p class="help">左键翻开 · 右键插旗 · 移动端长按插旗</p>
+  </main>
+  <script>
+    const size=9,mineCount=10,board=document.querySelector('#board'),left=document.querySelector('#left'),time=document.querySelector('#time'),state=document.querySelector('#state');
+    let cells,mines,opened,flags,started,ended,timer,tick,longPress;
+    const around=i=>{const r=Math.floor(i/size),c=i%size,a=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const nr=r+y,nc=c+x;if((x||y)&&nr>=0&&nr<size&&nc>=0&&nc<size)a.push(nr*size+nc)}return a};
+    function reset(){clearInterval(timer);board.innerHTML='';cells=[];mines=new Set;opened=new Set;flags=new Set;started=ended=false;tick=0;time.textContent='0';left.textContent=mineCount;state.textContent='待命';for(let i=0;i<size*size;i++){const b=document.createElement('button');b.className='cell';b.setAttribute('aria-label',`格子 ${i+1}`);b.onclick=()=>open(i);b.oncontextmenu=e=>{e.preventDefault();flag(i)};b.ontouchstart=()=>longPress=setTimeout(()=>flag(i),500);b.ontouchend=()=>clearTimeout(longPress);board.append(b);cells.push(b)}}
+    function seed(safe){while(mines.size<mineCount){const n=Math.floor(Math.random()*size*size);if(n!==safe&&!around(safe).includes(n))mines.add(n)}started=true;state.textContent='进行中';timer=setInterval(()=>time.textContent=++tick,1000)}
+    function open(i){if(ended||flags.has(i)||opened.has(i))return;if(!started)seed(i);opened.add(i);cells[i].classList.add('open');if(mines.has(i)){cells[i].classList.add('mine');cells[i].textContent='✹';finish(false);return}const n=around(i).filter(x=>mines.has(x)).length;if(n){cells[i].textContent=n;cells[i].classList.add('n'+Math.min(n,4))}else around(i).forEach(open);if(opened.size===size*size-mineCount)finish(true)}
+    function flag(i){if(ended||opened.has(i))return;flags.has(i)?flags.delete(i):flags.size<mineCount&&flags.add(i);cells[i].classList.toggle('flag',flags.has(i));cells[i].textContent=flags.has(i)?'⚑':'';left.textContent=mineCount-flags.size}
+    function finish(win){ended=true;clearInterval(timer);state.textContent=win?'胜利':'触雷';mines.forEach(i=>{if(!flags.has(i)){cells[i].textContent='✹';cells[i].classList.add('mine')}})}
+    document.querySelector('#reset').onclick=reset;reset();
+  </script>
+</body>
+</html>

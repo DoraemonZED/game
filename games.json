@@ -1,4 +1,11 @@
 {
   "version": 1,
-  "games": []
+  "games": [
+    {
+      "name": "minesweeper-lab-20260914",
+      "title": "扫雷实验室",
+      "description": "经典 9×9 扫雷游戏，支持计时、插旗与移动端长按操作。",
+      "uploadedAt": "2026-09-14T06:52:42.264Z"
+    }
+  ]
 }
