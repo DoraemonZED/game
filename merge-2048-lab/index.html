@@ -21,8 +21,8 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}button:dis
 .stat small{display:block;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.1em;margin-bottom:5px}
 .stat strong{display:block;font:800 clamp(22px,5vw,29px)/1 ui-monospace,monospace;letter-spacing:-.04em;overflow-wrap:anywhere}
 .board-wrap{position:relative;width:100%;isolation:isolate}
-#board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;padding:8px;background:#060d0b;border:1px solid #ffffff10;border-radius:17px;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
-.tile{display:grid;place-items:center;min-width:0;border:1px solid #a5e8be14;border-radius:10px;background:#12231d;box-shadow:inset 0 1px #fff0;font:900 clamp(24px,8vw,48px)/1 ui-monospace,monospace;letter-spacing:-.07em;white-space:nowrap;color:#f1fff5;transition:background-color 100ms ease;container-type:inline-size}
+#board{position:relative;width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;padding:8px;background:#060d0b;border:1px solid #ffffff10;border-radius:17px;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.tile{display:grid;place-items:center;min-width:0;border:1px solid #a5e8be14;border-radius:10px;background:#12231d;box-shadow:inset 0 1px #fff0;font:900 clamp(24px,8vw,48px)/1 ui-monospace,monospace;letter-spacing:-.07em;white-space:nowrap;color:#f1fff5;container-type:inline-size}
 .tile[data-value="2"]{background:#234037;color:#dbefe6}
 .tile[data-value="4"]{background:#30594a;color:#dcf8e9}
 .tile[data-value="8"]{background:#396f56;color:#edfff0}
@@ -35,19 +35,19 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}button:dis
 .tile[data-value="1024"]{background:#eaa177;color:#361d13}
 .tile[data-value="2048"]{background:#ffd482;color:#2d210c;border:1px solid #ffe7b6;box-shadow:0 0 16px #ffd48247,inset 0 1px #fff8}
 .tile.high{background:#8ccfd1;color:#102e32}.tile.long{font-size:clamp(17px,5.7vw,33px)}
-.tile.spawn{animation:appear 160ms ease-out}.tile.merge{animation:merge 200ms ease-out}
-@keyframes appear{from{transform:scale(.72);opacity:.45}to{transform:scale(1);opacity:1}}
-@keyframes merge{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.motion-layer{position:absolute;inset:0;pointer-events:none;z-index:1}.moving{position:absolute;will-change:transform}
+.tile.spawn{animation:appear 180ms ease-out}.tile.merge{animation:merge 185ms ease-out;z-index:1}
+@keyframes appear{0%{transform:scale(.45);opacity:0}70%{transform:scale(1.04);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes merge{0%,100%{transform:scale(1)}44%{transform:scale(1.13)}}
 .overlay{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:18px;text-align:center;background:#091812eb;border:1px solid var(--line);border-radius:17px;z-index:2}
 .overlay[hidden]{display:none}.overlay h2{font-size:27px;letter-spacing:-.03em;margin:0;color:var(--mint)}.overlay p{font-size:13px;line-height:1.6;margin:0 0 6px;color:#a8c4b7}
 .controls{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
 .instructions{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
 .instructions strong{font-weight:700;color:#d1e6d9}.tools{display:flex;justify-content:flex-end;gap:6px;align-items:center;flex-wrap:wrap}
 .tools button{padding:8px 10px;font-size:12px;white-space:nowrap}
-.dir{width:38px;height:36px;font-weight:bold!important;font-size:17px!important;line-height:1;padding:0!important}
 .note{font-size:12px;line-height:1.35;margin:0;color:var(--mint);min-height:17px}
 @media(hover:hover){button:not(:disabled):hover{filter:brightness(1.12)}}
-@media(max-width:480px){main{padding:15px;border-radius:19px;gap:13px}.controls{grid-template-columns:1fr;gap:8px}.tools{justify-content:space-between}.dir{width:42px;height:39px}#board{gap:5px;padding:6px}.tile{border-radius:8px}}
+@media(max-width:480px){main{padding:15px;border-radius:19px;gap:13px}.controls{gap:8px}#board{gap:5px;padding:6px}.tile{border-radius:8px}}
 @media(max-height:550px) and (min-width:650px){body{padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}main{width:min(100%,780px);grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto 1fr auto;gap:12px 20px;padding:16px;align-items:start}.board-wrap{grid-column:1;grid-row:1/5;width:min(100%,calc(100dvh - 52px));align-self:center}header,.stats,.controls,.note{grid-column:2}header{grid-row:1}.stats{grid-row:2}.controls{grid-row:3;grid-template-columns:1fr;align-content:start}.tools{justify-content:flex-start}.note{grid-row:4}.tile{font-size:29px}.tile.long{font-size:19px}h1{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
 </style>
@@ -63,8 +63,8 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}button:dis
 <div id="board" role="grid" aria-label="2048 数字棋盘"></div>
 <div id="overlay" class="overlay" hidden><h2 id="overlay-title"></h2><p id="overlay-text"></p><button id="overlay-action" class="primary"></button></div>
 </div>
-<section class="controls"><p class="instructions"><strong>滑动棋盘</strong>，让相同数字合并，挑战 2048。<br>键盘：方向键 / WASD，也可以点击箭头。</p>
-<div class="tools"><button class="dir" data-dir="left" aria-label="向左移动">←</button><button class="dir" data-dir="up" aria-label="向上移动">↑</button><button class="dir" data-dir="down" aria-label="向下移动">↓</button><button class="dir" data-dir="right" aria-label="向右移动">→</button><button id="undo" disabled>撤销 ↶</button></div></section>
+<section class="controls"><p class="instructions"><strong>滑动棋盘</strong>，让相同数字合并，挑战 2048。<br>键盘：方向键 / WASD。</p>
+<div class="tools"><button id="undo" disabled>撤销 ↶</button></div></section>
 <p id="note" class="note" aria-live="polite">合并数字，直到出现 2048。</p>
 </main>
 <script>
@@ -79,19 +79,30 @@ for(let i=0;i<size*size;i++){
   el.className="tile";el.setAttribute("role","gridcell");
   $("board").append(el);cells.push(el);
 }
+// Record the original index of each number so both inputs to a merge
+// travel to the same destination before the resulting tile appears.
+const motionLayer=document.createElement("div");
+motionLayer.className="motion-layer";motionLayer.setAttribute("aria-hidden","true");
+$("board").append(motionLayer);
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+let pending=null;
 function slideLine(line){
-  const compact=line.filter(Boolean),output=[],merges=[];
+  const compact=line.flatMap((value,index)=>value?[{value,index}]:[]),output=[],merges=[],moves=[];
   let points=0;
   for(let i=0;i<compact.length;i++){
-    if(compact[i]===compact[i+1]){
-      const sum=compact[i]*2;merges.push(output.length);output.push(sum);points+=sum;i++;
-    }else output.push(compact[i]);
+    const target=output.length,current=compact[i];
+    moves.push({from:current.index,to:target});
+    if(current.value===compact[i+1]?.value){
+      const sum=current.value*2;
+      moves.push({from:compact[i+1].index,to:target});
+      merges.push(target);output.push(sum);points+=sum;i++;
+    }else output.push(current.value);
   }
   while(output.length<size)output.push(0);
-  return {output,points,merges};
+  return {output,points,merges,moves};
 }
 function moveGrid(board,direction){
-  let points=0;const next=board.slice(),merges=[];
+  let points=0;const next=board.slice(),merges=[],moves=[];
   for(let n=0;n<size;n++){
     const ids=Array.from({length:size},(_,i)=>{
       if(direction==="left") return n*size+i;
@@ -102,9 +113,10 @@ function moveGrid(board,direction){
     const result=slideLine(ids.map(i=>board[i]));
     ids.forEach((id,i)=>next[id]=result.output[i]);
     result.merges.forEach(i=>merges.push(ids[i]));
+    result.moves.forEach(({from,to})=>moves.push({from:ids[from],to:ids[to],value:board[ids[from]]}));
     points+=result.points;
   }
-  return {next,points,merges,changed:next.some((v,i)=>v!==board[i])};
+  return {next,points,merges,moves,changed:next.some((v,i)=>v!==board[i])};
 }
 function hasMove(board){return board.includes(0)||["left","up"].some(dir=>moveGrid(board,dir).changed)}
 function spawn(){
@@ -116,19 +128,28 @@ function setBest(){
   if(score<=best)return;
   best=score;try{localStorage.setItem("merge2048-best",String(best))}catch{}
 }
-function render(message){
-  cells.forEach((el,i)=>{
-    const v=grid[i],text=v?String(v):"";
-    el.className="tile"+(v>2048?" high":"")+(v>=1000?" long":"");
-    el.dataset.value=v;el.textContent=text;el.setAttribute("aria-label",text||"空格");
-    if(i===fresh||merged.includes(i)){void el.offsetWidth;el.classList.add(i===fresh?"spawn":"merge")}
-  });
+function setTile(el,v){
+  const text=v?String(v):"";
+  el.className="tile"+(v>2048?" high":"")+(v>=1000?" long":"");
+  el.dataset.value=v;el.textContent=text;
+  el.setAttribute("aria-label",text||"空格");
+}
+function paintBoard(){
+  cells.forEach((el,i)=>setTile(el,grid[i]));
+  if(!reducedMotion.matches&&(fresh!==-1||merged.length)){
+    // Flush once so a tile that merges in consecutive turns can animate again.
+    void $("board").offsetWidth;
+    cells.forEach((el,i)=>{
+      if(i===fresh||merged.includes(i))el.classList.add(i===fresh?"spawn":"merge");
+    });
+  }
   fresh=-1;merged=[];
+}
+function renderHUD(message,showOverlay=true){
   $("score").textContent=score;$("best").textContent=best;
   $("undo").disabled=!previous;
-  document.querySelectorAll(".dir").forEach(btn=>btn.disabled=mode!=="play");
   if(message)$("note").textContent=message;
-  $("overlay").hidden=mode==="play";
+  $("overlay").hidden=mode==="play"||!showOverlay;
   if(mode!=="play"){
     const success=mode==="win";
     $("overlay-title").textContent=success?"达成 2048！":"棋盘已满";
@@ -136,11 +157,51 @@ function render(message){
     $("overlay-action").textContent=success?"继续挑战":"再玩一次";
   }
 }
+function clearMotion(){
+  if(pending){clearTimeout(pending.timer);pending=null}
+  motionLayer.replaceChildren();
+}
+function render(message){
+  clearMotion();paintBoard();renderHUD(message);
+}
+function finishMove(){
+  if(!pending)return;
+  clearMotion();paintBoard();renderHUD();
+}
+function animateMove(moves,message){
+  if(reducedMotion.matches||!Element.prototype.animate){render(message);return}
+  const layerRect=motionLayer.getBoundingClientRect();
+  const rects=cells.map(el=>el.getBoundingClientRect());
+  const fragments=document.createDocumentFragment();
+  const sliding=[];
+  for(const item of moves){
+    const {from,to,value}=item,a=rects[from],b=rects[to];
+    const el=document.createElement("div");
+    setTile(el,value);el.classList.add("moving");
+    Object.assign(el.style,{left:(a.left-layerRect.left)+"px",top:(a.top-layerRect.top)+"px",width:a.width+"px",height:a.height+"px"});
+    fragments.append(el);sliding.push({el,dx:b.left-a.left,dy:b.top-a.top});
+  }
+  cells.forEach(el=>setTile(el,0));
+  motionLayer.append(fragments);
+  const duration=145;
+  for(const {el,dx,dy} of sliding){
+    el.animate([{transform:"translate(0px,0px)"},{transform:`translate(${dx}px,${dy}px)`}],{duration,easing:"cubic-bezier(.2,.75,.33,1)",fill:"forwards"});
+  }
+  const token={timer:null};pending=token;
+  token.timer=setTimeout(()=>{if(pending===token)finishMove()},duration+12);
+  renderHUD(message,false);
+}
+window.addEventListener("resize",finishMove);
+reducedMotion.addEventListener?.("change",finishMove);
 function start(){
-  grid=Array(16).fill(0);score=0;won=false;previous=null;mode="play";spawn();fresh=spawn();
+  clearMotion();
+  grid=Array(16).fill(0);score=0;won=false;previous=null;mode="play";merged=[];spawn();fresh=spawn();
   render("合并数字，直到出现 2048。");
 }
 function move(direction){
+  // Commit the previous visual state first: fast consecutive swipes still use
+  // the latest logical board; no input queue or animation lock is needed.
+  finishMove();
   if(mode!=="play")return;
   const result=moveGrid(grid,direction);
   if(!result.changed)return;
@@ -148,7 +209,7 @@ function move(direction){
   fresh=spawn();merged=result.merges;setBest();
   if(!won&&grid.includes(2048)){won=true;mode="win"}
   else if(!hasMove(grid))mode="lose";
-  render(result.points?"合并得分 +"+result.points:"继续合并！");
+  animateMove(result.moves,result.points?"合并得分 +"+result.points:"继续合并！");
 }
 $("reset").addEventListener("click",start);
 $("overlay-action").addEventListener("click",()=>{
@@ -157,9 +218,8 @@ $("overlay-action").addEventListener("click",()=>{
 });
 $("undo").addEventListener("click",()=>{
   if(!previous)return;
-  grid=previous.grid;score=previous.score;won=previous.won;previous=null;mode="play";render("已撤销上一步。");
+  clearMotion();fresh=-1;merged=[];grid=previous.grid;score=previous.score;won=previous.won;previous=null;mode="play";render("已撤销上一步。");
 });
-document.querySelectorAll(".dir").forEach(btn=>btn.addEventListener("click",()=>move(btn.dataset.dir)));
 const keys={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down",a:"left",d:"right",w:"up",s:"down"};
 window.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
