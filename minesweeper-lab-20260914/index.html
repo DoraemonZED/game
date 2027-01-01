@@ -107,14 +107,14 @@ function draw(){
  for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++){
   const i=r*cols+c,x=c*cellSize-panX+ox,y=r*cellSize-panY+oy,showMine=ended&&mines[i],badFlag=ended&&!won&&flags[i]&&!mines[i];
   ctx.fillStyle=i===hit?'#872d33':badFlag?'#4f2926':showMine&&!won&&!flags[i]?'#391d1d':opened[i]?'#0b1713':'#1a382d';
-  ctx.fillRect(x+gap/2,y+gap/2,s,s);
-  if(!opened[i]&&cellSize>=12){ctx.strokeStyle=(c+1)%10===0||(r+1)%10===0?'#618875':'#29483b';ctx.lineWidth=1;ctx.strokeRect(x+1.5,y+1.5,Math.max(0,s-1),Math.max(0,s-1))}
+  const extra=Math.min(1.2,cellSize*.11),l=c>0&&c%10===0?extra:0,t=r>0&&r%10===0?extra:0,rr=c<cols-1&&(c+1)%10===0?extra:0,bb=r<rows-1&&(r+1)%10===0?extra:0;
+  ctx.fillRect(x+gap/2+l,y+gap/2+t,s-l-rr,s-t-bb);
+  if(!opened[i]&&cellSize>=12){ctx.strokeStyle='#29483b';ctx.lineWidth=1;ctx.strokeRect(x+gap/2+l+.5,y+gap/2+t+.5,Math.max(0,s-l-rr-1),Math.max(0,s-t-bb-1))}
   let label='',color='';
   if(badFlag){label='×';color='#ff9e88'}else if(flags[i]||showMine&&won){label='⚑';color='#ffd67a'}else if(showMine){label='✹';color='#ff7d7d'}else if(opened[i]&&counts[i]){label=String(counts[i]);color=numberColors[counts[i]]}
   if(label){ctx.fillStyle=color;if(cellSize>=12)ctx.fillText(label,x+cellSize/2,y+cellSize/2+1);else ctx.fillRect(x+cellSize*.27,y+cellSize*.27,cellSize*.46,cellSize*.46)}
   if(i===focus){ctx.strokeStyle='#b8f4ca';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,Math.max(0,s-2),Math.max(0,s-2))}
  }
- if(cellSize<12){ctx.strokeStyle='#527868';ctx.lineWidth=.8;ctx.beginPath();for(let n=0;n<=100;n+=10){const x=n*cellSize-panX+ox,y=n*cellSize-panY+oy;ctx.moveTo(x,Math.max(0,oy-panY));ctx.lineTo(x,Math.min(h,rows*cellSize+oy-panY));ctx.moveTo(Math.max(0,ox-panX),y);ctx.lineTo(Math.min(w,cols*cellSize+ox-panX),y)}ctx.stroke()}
  navigator.value=maxX()?Math.round(panX/maxX()*1000):0;navigatorY.value=maxY()?Math.round(panY/maxY()*1000):0;
  $('position').textContent='第 '+(c0+1)+'–'+c1+' 列';$('positionY').textContent='第 '+(r0+1)+'–'+r1+' 行';
 }
