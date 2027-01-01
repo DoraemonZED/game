@@ -41,27 +41,19 @@ button:active{background:#32694d}
 button:focus-visible{outline:2px solid #b7f2c4;outline-offset:2px}
 #toggle{background:#a9efbd;color:#092015;border-color:#a9efbd}
 #toggle:hover{background:#c3f8cf}
-.control-panel{padding:12px 9px 10px;border-radius:14px;border:1px solid #82dca71b;background:#06100c77}
 .swipe-note{display:none;margin:0;color:#a9efbd;font-size:11px;text-align:center;padding:7px 0 0}
 @media(pointer:coarse){.swipe-note{display:block}}
-.control-title{font-size:10px;text-align:center;color:#8aa69a;letter-spacing:.08em;margin:0 0 8px}
-.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,44px);gap:5px;margin:auto;max-width:185px;touch-action:manipulation}
-.pad button{font-size:22px;line-height:1;min-height:0;border-radius:9px;touch-action:manipulation}
-.pad button[data-dir="up"]{grid-column:2}
-.pad button[data-dir="left"]{grid-column:1;grid-row:2}
-.pad button[data-dir="down"]{grid-column:2;grid-row:2}
-.pad button[data-dir="right"]{grid-column:3;grid-row:2}
 .help{margin:0;color:#86a095;font-size:11px;line-height:1.6}
 .help kbd{font:600 10px ui-monospace,monospace;color:#b8d8c6}
 @media(min-width:760px) and (min-height:680px){main{width:min(100%,850px,calc(100dvh + 70px))}.field{max-width:550px;margin:auto}}
 @media(max-width:620px) and (orientation:portrait){
-main{padding:14px;border-radius:19px}header{margin-bottom:10px}.layout{display:flex;flex-direction:column;gap:11px}.stage,.sidebar{width:100%}.field{max-width:min(100%,calc(100dvh - 300px));margin:auto}.sidebar{gap:9px}.status{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.metric{padding:8px 7px;border-radius:9px}.metric strong{font-size:16px}.metric:last-child strong{font-size:13px}.legend{margin-top:6px}.control-panel{padding:7px 8px}.control-title{margin-bottom:5px}.pad{max-width:220px;grid-template-rows:repeat(2,44px)}.help{text-align:center}.badge{font-size:10px}
+main{padding:14px;border-radius:19px}header{margin-bottom:10px}.layout{display:flex;flex-direction:column;gap:11px}.stage,.sidebar{width:100%}.field{max-width:min(100%,calc(100dvh - 220px));margin:auto}.sidebar{gap:9px}.status{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.metric{padding:8px 7px;border-radius:9px}.metric strong{font-size:16px}.metric:last-child strong{font-size:13px}.legend{margin-top:6px}.help{text-align:center}.badge{font-size:10px}
 }
 @media(max-height:550px) and (orientation:landscape){
 body{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 main{width:min(100%,760px);padding:9px 14px;border-radius:16px}header{margin-bottom:7px;align-items:center}h1{font-size:23px}.kicker{font-size:9px;margin-top:3px}
 .layout{grid-template-columns:minmax(0,1fr) minmax(180px,235px);gap:12px;align-items:center}.field{width:min(100%,calc(100dvh - 128px));margin:auto;border-radius:12px}.legend{justify-content:center;margin-top:4px;font-size:10px}.sidebar{gap:7px}.metric{padding:7px 8px;border-radius:8px}.metric small{margin-bottom:2px}.metric strong{font-size:16px}.metric:last-child strong{font-size:13px}
-.control-panel{padding:5px 8px}.control-title{margin-bottom:3px}.pad{grid-template-rows:repeat(2,40px);max-width:190px;gap:4px}.actions button{min-height:38px}.help{font-size:10px;line-height:1.4}
+.actions button{min-height:38px}.help{font-size:10px;line-height:1.4}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
@@ -86,13 +78,7 @@ main{width:min(100%,760px);padding:9px 14px;border-radius:16px}header{margin-bot
 <div class="metric"><small>状态</small><strong id="state" role="status">待命</strong></div>
 </section>
 <div class="actions"><button id="toggle" type="button">开始游戏</button><button id="reset" type="button">重新开始</button></div>
-<section class="control-panel" aria-label="方向控制"><p class="control-title">方向控制</p><div class="pad">
-<button type="button" data-dir="up" aria-label="上">↑</button>
-<button type="button" data-dir="left" aria-label="左">←</button>
-<button type="button" data-dir="down" aria-label="下">↓</button>
-<button type="button" data-dir="right" aria-label="右">→</button>
-</div></section>
-<p class="help">键盘 <kbd>↑ ↓ ← →</kbd> / <kbd>WASD</kbd> · <kbd>空格</kbd> 暂停<br>触屏直接滑动棋盘 · 方向键备用。</p>
+<p class="help">键盘 <kbd>↑ ↓ ← →</kbd> / <kbd>WASD</kbd> · <kbd>空格</kbd> 暂停</p>
 </aside>
 </div>
 </main>
@@ -180,7 +166,6 @@ function tick(){
 }
 $("toggle").addEventListener("click",toggle);
 $("reset").addEventListener("click",()=>reset(true));
-document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>steer(b.dataset.dir)));
 window.addEventListener("keydown",e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  const name=keyName[e.key]||keyName[e.key.toLowerCase()];
