@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08110f">
+<title>五子棋 · 方寸棋局</title>
+<style>
+:root{color-scheme:dark;--bg:#08110f;--panel:#111e19;--line:#28493a;--text:#e3f2e9;--muted:#92ae9e;--mint:#a9efbd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 17% 10%,#19372b 0,transparent 52%),var(--bg);font:14px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif;color:var(--text);min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+main{width:min(100%,820px);padding:clamp(14px,3vw,27px);border:1px solid var(--line);border-radius:22px;background:#0d1915f7;box-shadow:0 20px 70px #0005}header{margin-bottom:16px}.eyebrow{font-size:10px;color:var(--mint);letter-spacing:.18em;font-weight:700}h1{font-size:clamp(23px,4vw,32px);line-height:1.25;margin:2px 0 0;letter-spacing:-.035em;font-weight:650}.subtitle{color:var(--muted);font-size:12px;margin:3px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:start}.board-wrap{width:100%;aspect-ratio:1;position:relative;background:#213b2f;border:1px solid #4e755c;border-radius:12px;overflow:hidden;isolation:isolate}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline-offset:-4px}canvas:focus-visible{outline:2px solid var(--mint)}
+aside{min-width:0;display:grid;gap:10px}.card{padding:11px 12px;border:1px solid var(--line);background:#14251d;border-radius:10px}.card span{display:block;color:var(--muted);font-size:11px}.card b{display:flex;align-items:center;gap:7px;font-size:18px;color:var(--mint);line-height:1.5}.stone{display:inline-block;width:12px;height:12px;border-radius:50%;background:#17211e;border:1px solid #729481}.stone.white{background:#e6f2e5;border-color:#fff}.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font:inherit;border:1px solid #41684f;border-radius:9px;background:#1b3529;color:var(--text);min-height:40px;padding:7px;cursor:pointer;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:hover{background:#294b37}button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}button[aria-pressed=true],.primary{background:var(--mint);color:#173221;border-color:var(--mint)}button:disabled{opacity:.35;cursor:not-allowed}.help{font-size:12px;color:var(--muted);margin:0;line-height:1.6}.move-count{font-weight:600;color:#c4d6cb}
+@media(max-width:620px) and (orientation:portrait){header{margin-bottom:10px}.layout{grid-template-columns:minmax(0,1fr);gap:11px}aside{grid-template-columns:1fr 1fr;gap:7px}.card,.modes,.help{grid-column:1/-1}.card{display:flex;justify-content:space-between;align-items:center;padding:7px 10px}.card b{font-size:16px}.help{font-size:11px}.subtitle{display:none}}
+@media(orientation:landscape) and (max-height:550px){body{padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}main{width:min(100%,710px);padding:8px 11px;border-radius:13px}header{margin-bottom:6px}h1{font-size:21px}.subtitle{display:none}.layout{grid-template-columns:minmax(0,1fr) minmax(155px,200px);gap:12px;align-items:center}.board-wrap{width:min(100%,calc(100dvh - 80px));margin:auto}aside{gap:7px}.card{padding:6px 9px}.card b{font-size:15px}button{min-height:34px;padding:5px}.help{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">ARCADE / GOMOKU</div><h1>五子棋 · 方寸棋局</h1><p class="subtitle">十五路棋盘，黑白之间，落子成局。</p></header>
+<div class="layout">
+<div class="board-wrap"><canvas id="board" tabindex="0" aria-label="15路五子棋棋盘。方向键选择交叉点，回车或空格落子。鼠标或触屏点击落子。"></canvas></div>
+<aside>
+<div class="card" aria-live="polite"><span id="round">第 1 手</span><b id="status"><i class="stone"></i><span>黑方落子</span></b></div>
+<div class="modes" role="group" aria-label="游戏模式"><button id="ai" aria-pressed="true">人机</button><button id="duo" aria-pressed="false">双人</button></div>
+<button id="undo" disabled>悔棋</button><button id="reset" class="primary">重新开始</button>
+<p class="help">自由规则：黑先，横、竖、斜方向连成五颗或更多同色棋子即胜。无禁手。<br>人机模式你执黑；双人模式同屏轮流落子。</p>
+</aside>
+</div>
+</main>
+<script>
+(() => {
+'use strict';
+const N=15, SIZE=600, PAD=35, GRID=(SIZE-PAD*2)/(N-1), DIRS=[[1,0],[0,1],[1,1],[1,-1]];
+const $=id=>document.getElementById(id),canvas=$('board'),ctx=canvas.getContext('2d');
+let board, moves, player, win, mode='ai', thinking=false, task=0, timer=0, cursor={x:7,y:7}, hover=null, ratio=1, pointer=null;
+const inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
+const get=(x,y)=>inside(x,y)?board[y][x]:-1;
+function line(x,y,color){
+ for(const [dx,dy] of DIRS){let a=[x,y],b=[x,y],n=1;
+ for(let k=1;get(x-k*dx,y-k*dy)===color;k++){a=[x-k*dx,y-k*dy];n++;}
+ for(let k=1;get(x+k*dx,y+k*dy)===color;k++){b=[x+k*dx,y+k*dy];n++;}
+ if(n>=5)return{a,b,color};}
+ return null;
+}
+function stateText(){let message, color=player;
+ if(win){message=win.draw?'平局':(mode==='ai'?(win.color===1?'你赢了！':'电脑获胜'):(win.color===1?'黑方获胜':'白方获胜'));color=win.color||0;}
+ else message=thinking?'电脑思考中':mode==='ai'?'你的回合':player===1?'黑方落子':'白方落子';
+ $('round').textContent=win?'本局结束 · '+moves.length+' 手':'第 '+(moves.length+1)+' 手';
+ $('status').replaceChildren();if(color){let dot=document.createElement('i');dot.className='stone'+(color===2?' white':'');$('status').append(dot);}let t=document.createElement('span');t.textContent=message;t.style.fontSize='inherit';t.style.color='inherit';$('status').append(t);
+ $('undo').disabled=moves.length===0;$('ai').setAttribute('aria-pressed',String(mode==='ai'));$('duo').setAttribute('aria-pressed',String(mode==='duo'));
+ canvas.dataset.turn=String(player);canvas.dataset.moves=String(moves.length);canvas.dataset.result=win?(win.draw?'draw':String(win.color)):'playing';canvas.dataset.thinking=String(thinking);
+}
+function draw(){
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,SIZE,SIZE);
+ const grad=ctx.createLinearGradient(0,0,SIZE,SIZE);grad.addColorStop(0,'#355b44');grad.addColorStop(1,'#213c30');ctx.fillStyle=grad;ctx.fillRect(0,0,SIZE,SIZE);
+ ctx.strokeStyle='#bad2b687';ctx.lineWidth=1.1;ctx.beginPath();for(let i=0;i<N;i++){let p=PAD+i*GRID;ctx.moveTo(PAD,p);ctx.lineTo(SIZE-PAD,p);ctx.moveTo(p,PAD);ctx.lineTo(p,SIZE-PAD);}ctx.stroke();
+ ctx.font='11px system-ui';ctx.fillStyle='#c1d4bb';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(let i=0;i<N;i++){let p=PAD+i*GRID;ctx.fillText(String.fromCharCode(65+i),p,17);ctx.fillText(i+1,17,p);}
+ for(const x of [3,7,11])for(const y of [3,7,11]){ctx.beginPath();ctx.arc(PAD+x*GRID,PAD+y*GRID,3,0,Math.PI*2);ctx.fillStyle='#cde0c7';ctx.fill();}
+ for(const m of moves){const x=PAD+m.x*GRID,y=PAD+m.y*GRID,r=GRID*.43;
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);const g=ctx.createRadialGradient(x-r*.32,y-r*.35,1,x,y,r);if(m.c===1){g.addColorStop(0,'#56675d');g.addColorStop(.65,'#192822');g.addColorStop(1,'#08130f');}else{g.addColorStop(0,'#fff');g.addColorStop(.7,'#dee8d8');g.addColorStop(1,'#aabbaa');}ctx.fillStyle=g;ctx.shadowBlur=3;ctx.shadowColor='#000a';ctx.shadowOffsetY=2;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.strokeStyle=m.c===1?'#7d9988':'#f7fff4';ctx.lineWidth=.6;ctx.stroke();}
+ const last=moves.at(-1);if(last){ctx.beginPath();ctx.arc(PAD+last.x*GRID,PAD+last.y*GRID,4,0,Math.PI*2);ctx.fillStyle='#e4aa6a';ctx.fill();}
+ if(win&&!win.draw){ctx.beginPath();ctx.moveTo(PAD+win.a[0]*GRID,PAD+win.a[1]*GRID);ctx.lineTo(PAD+win.b[0]*GRID,PAD+win.b[1]*GRID);ctx.strokeStyle='#f9ce8c';ctx.lineWidth=4;ctx.lineCap='round';ctx.stroke();}
+ else if(!win&&!thinking){const h=hover||(document.activeElement===canvas?cursor:null);if(h&&get(h.x,h.y)===0){ctx.beginPath();ctx.arc(PAD+h.x*GRID,PAD+h.y*GRID,GRID*.38,0,Math.PI*2);ctx.strokeStyle='#b8f4c9';ctx.lineWidth=2;ctx.stroke();}}
+}
+function sync(){stateText();draw();}
+function place(x,y){if(win||get(x,y)!==0)return false;const c=player;board[y][x]=c;moves.push({x,y,c});win=line(x,y,c);if(!win&&moves.length===N*N)win={draw:true};if(!win)player=3-c;sync();return true;}
+function stop(){task++;clearTimeout(timer);thinking=false;timer=0;}
+function reset(next=mode){stop();mode=next;board=Array.from({length:N},()=>Array(N).fill(0));moves=[];player=1;win=null;cursor={x:7,y:7};hover=null;sync();}
+function undo(){stop();const n=mode==='ai'&&moves.at(-1)?.c===2?2:1;for(let i=0;i<n&&moves.length;i++){const m=moves.pop();board[m.y][m.x]=0;}player=moves.length?3-moves.at(-1).c:1;win=null;sync();}
+function tactical(x,y,c){
+ board[y][x]=c;
+ if(line(x,y,c)){board[y][x]=0;return 1e8;}
+ let score=0;
+ for(const [dx,dy] of DIRS){
+ let left=0,right=0;
+ while(get(x-(left+1)*dx,y-(left+1)*dy)===c)left++;
+ while(get(x+(right+1)*dx,y+(right+1)*dy)===c)right++;
+ const open=Number(get(x-(left+1)*dx,y-(left+1)*dy)===0)+Number(get(x+(right+1)*dx,y+(right+1)*dy)===0);
+ const len=left+right+1;
+ if(open)score+=([0,1,12,125,1600][Math.min(4,len)]||0)*(open===2?5:1);
+ // Count promising five-cell windows, including broken patterns (e.g. XX.XX).
+ for(let k=-4;k<=0;k++){let count=0,valid=true;for(let j=k;j<k+5;j++){const v=get(x+j*dx,y+j*dy);if(v===c)count++;else if(v!==0){valid=false;break;}}
+ if(valid)score+=[0,1,5,28,240][count]||0;}
+ }
+ board[y][x]=0;return score;
+}
+function choose(){
+ if(!moves.length)return{x:7,y:7};
+ let best=null,bestScore=-Infinity,block=null;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(get(x,y)!==0)continue;
+ const own=tactical(x,y,2),opp=tactical(x,y,1);
+ if(own>=1e8)return{x,y};
+ if(opp>=1e8){block=block||{x,y};continue;}
+ const priority=own+opp*1.16+(14-Math.abs(x-7)-Math.abs(y-7))*.2;
+ if(priority>bestScore){bestScore=priority;best={x,y};}}
+ return block||best;
+}
+function human(x,y){if(win||thinking||!place(x,y))return;if(mode==='ai'&&!win&&player===2){thinking=true;sync();const token=++task;timer=setTimeout(()=>{if(token!==task)return;const m=choose();thinking=false;timer=0;if(m)place(m.x,m.y);else sync();},160);}}
+function eventPoint(e){const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*SIZE,y=(e.clientY-r.top)/r.height*SIZE,gx=Math.round((x-PAD)/GRID),gy=Math.round((y-PAD)/GRID);if(!inside(gx,gy))return null;return{x:gx,y:gy};}
+canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){hover=eventPoint(e);draw();}});
+canvas.addEventListener('pointerleave',()=>{hover=null;draw();});
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0||e.isPrimary===false)return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);e.preventDefault();});
+canvas.addEventListener('pointerup',e=>{if(pointer?.id!==e.pointerId)return;const p=pointer;pointer=null;if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>12)return;const h=eventPoint(e);if(h){cursor=h;human(h.x,h.y);}});
+canvas.addEventListener('pointercancel',()=>{pointer=null;});
+canvas.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();hover=null;cursor={x:Math.min(14,Math.max(0,cursor.x+d[0])),y:Math.min(14,Math.max(0,cursor.y+d[1]))};draw();}else if(e.key==='Enter'||e.key===' '){e.preventDefault();human(cursor.x,cursor.y);}});
+canvas.addEventListener('focus',draw);canvas.addEventListener('blur',draw);
+function resize(){const s=Math.round(canvas.getBoundingClientRect().width*Math.min(2,devicePixelRatio||1));canvas.width=s;canvas.height=s;ratio=s/SIZE;draw();}
+new ResizeObserver(resize).observe(canvas);
+$('ai').onclick=()=>{if(mode!=='ai')reset('ai');};$('duo').onclick=()=>{if(mode!=='duo')reset('duo');};$('reset').onclick=()=>reset();$('undo').onclick=undo;
+reset();resize();
+})();
+</script>
+</body>
+</html>

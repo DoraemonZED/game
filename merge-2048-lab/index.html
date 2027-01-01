@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2048 · 数字实验室</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#08110f;color:#e8f5ec;font-synthesis:none;--mint:#a9efbd;--muted:#8aa69a;--line:#83d7a626}
+*{box-sizing:border-box}
+body{min-height:100vh;min-height:100dvh;margin:0;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 18% 8%,#25473c 0,transparent 52%),linear-gradient(150deg,#08110f,#121a17)}
+main{width:min(100%,580px);padding:24px;border:1px solid var(--line);border-radius:24px;background:#0d1915ee;box-shadow:0 22px 70px #0007;display:grid;gap:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:clamp(26px,7vw,38px);line-height:1;margin:0;letter-spacing:-.055em}
+h1 span{color:var(--mint);font-size:.78em;margin-left:9px}
+.kicker{margin:8px 0 0;font:10px ui-monospace,monospace;letter-spacing:.14em;color:var(--muted)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;color:#d6ecdf;background:#1c3228;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}button:disabled{opacity:.42;cursor:default}
+.primary{background:var(--mint);color:#092015;font-size:13px;font-weight:800;border-color:transparent;padding:11px 14px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border:1px solid #ffffff12;background:#ffffff05;border-radius:12px;padding:10px 14px;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.1em;margin-bottom:5px}
+.stat strong{display:block;font:800 clamp(22px,5vw,29px)/1 ui-monospace,monospace;letter-spacing:-.04em;overflow-wrap:anywhere}
+.board-wrap{position:relative;width:100%;isolation:isolate}
+#board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;padding:8px;background:#060d0b;border:1px solid #ffffff10;border-radius:17px;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.tile{display:grid;place-items:center;min-width:0;border:1px solid #a5e8be14;border-radius:10px;background:#12231d;box-shadow:inset 0 1px #fff0;font:900 clamp(24px,8vw,48px)/1 ui-monospace,monospace;letter-spacing:-.07em;white-space:nowrap;color:#f1fff5;transition:background-color 100ms ease;container-type:inline-size}
+.tile[data-value="2"]{background:#234037;color:#dbefe6}
+.tile[data-value="4"]{background:#30594a;color:#dcf8e9}
+.tile[data-value="8"]{background:#396f56;color:#edfff0}
+.tile[data-value="16"]{background:#47876b;color:#f7fff9}
+.tile[data-value="32"]{background:#5fae82;color:#0b2319}
+.tile[data-value="64"]{background:#a9efbd;color:#12351f}
+.tile[data-value="128"]{background:#b9d87b;color:#1c2c12}
+.tile[data-value="256"]{background:#e2d778;color:#30290c}
+.tile[data-value="512"]{background:#f0ba74;color:#382109}
+.tile[data-value="1024"]{background:#eaa177;color:#361d13}
+.tile[data-value="2048"]{background:#ffd482;color:#2d210c;border:1px solid #ffe7b6;box-shadow:0 0 16px #ffd48247,inset 0 1px #fff8}
+.tile.high{background:#8ccfd1;color:#102e32}.tile.long{font-size:clamp(17px,5.7vw,33px)}
+.tile.spawn{animation:appear 160ms ease-out}.tile.merge{animation:merge 200ms ease-out}
+@keyframes appear{from{transform:scale(.72);opacity:.45}to{transform:scale(1);opacity:1}}
+@keyframes merge{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.overlay{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:18px;text-align:center;background:#091812eb;border:1px solid var(--line);border-radius:17px;z-index:2}
+.overlay[hidden]{display:none}.overlay h2{font-size:27px;letter-spacing:-.03em;margin:0;color:var(--mint)}.overlay p{font-size:13px;line-height:1.6;margin:0 0 6px;color:#a8c4b7}
+.controls{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+.instructions{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+.instructions strong{font-weight:700;color:#d1e6d9}.tools{display:flex;justify-content:flex-end;gap:6px;align-items:center;flex-wrap:wrap}
+.tools button{padding:8px 10px;font-size:12px;white-space:nowrap}
+.dir{width:38px;height:36px;font-weight:bold!important;font-size:17px!important;line-height:1;padding:0!important}
+.note{font-size:12px;line-height:1.35;margin:0;color:var(--mint);min-height:17px}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.12)}}
+@media(max-width:480px){main{padding:15px;border-radius:19px;gap:13px}.controls{grid-template-columns:1fr;gap:8px}.tools{justify-content:space-between}.dir{width:42px;height:39px}#board{gap:5px;padding:6px}.tile{border-radius:8px}}
+@media(max-height:550px) and (min-width:650px){body{padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}main{width:min(100%,780px);grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto 1fr auto;gap:12px 20px;padding:16px;align-items:start}.board-wrap{grid-column:1;grid-row:1/5;width:min(100%,calc(100dvh - 52px));align-self:center}header,.stats,.controls,.note{grid-column:2}header{grid-row:1}.stats{grid-row:2}.controls{grid-row:3;grid-template-columns:1fr;align-content:start}.tools{justify-content:flex-start}.note{grid-row:4}.tile{font-size:29px}.tile.long{font-size:19px}h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>2048<span>数字实验室</span></h1><p class="kicker">NUMBER MERGE / 4 × 4</p></div><button id="reset" class="primary">重新开始</button></header>
+<section class="stats" aria-label="游戏得分">
+<div class="stat"><small>当前得分</small><strong id="score">0</strong></div>
+<div class="stat"><small>最高纪录</small><strong id="best">0</strong></div>
+</section>
+<div class="board-wrap">
+<div id="board" role="grid" aria-label="2048 数字棋盘"></div>
+<div id="overlay" class="overlay" hidden><h2 id="overlay-title"></h2><p id="overlay-text"></p><button id="overlay-action" class="primary"></button></div>
+</div>
+<section class="controls"><p class="instructions"><strong>滑动棋盘</strong>，让相同数字合并，挑战 2048。<br>键盘：方向键 / WASD，也可以点击箭头。</p>
+<div class="tools"><button class="dir" data-dir="left" aria-label="向左移动">←</button><button class="dir" data-dir="up" aria-label="向上移动">↑</button><button class="dir" data-dir="down" aria-label="向下移动">↓</button><button class="dir" data-dir="right" aria-label="向右移动">→</button><button id="undo" disabled>撤销 ↶</button></div></section>
+<p id="note" class="note" aria-live="polite">合并数字，直到出现 2048。</p>
+</main>
+<script>
+"use strict";
+const size=4, $=id=>document.getElementById(id);
+const readBest=()=>{try{return Math.max(0,Number(localStorage.getItem("merge2048-best"))||0)}catch{return 0}};
+let grid=Array(16).fill(0),score=0,best=readBest(),won=false,previous=null,mode="play";
+let fresh=-1,merged=[];
+const cells=[];
+for(let i=0;i<size*size;i++){
+  const el=document.createElement("div");
+  el.className="tile";el.setAttribute("role","gridcell");
+  $("board").append(el);cells.push(el);
+}
+function slideLine(line){
+  const compact=line.filter(Boolean),output=[],merges=[];
+  let points=0;
+  for(let i=0;i<compact.length;i++){
+    if(compact[i]===compact[i+1]){
+      const sum=compact[i]*2;merges.push(output.length);output.push(sum);points+=sum;i++;
+    }else output.push(compact[i]);
+  }
+  while(output.length<size)output.push(0);
+  return {output,points,merges};
+}
+function moveGrid(board,direction){
+  let points=0;const next=board.slice(),merges=[];
+  for(let n=0;n<size;n++){
+    const ids=Array.from({length:size},(_,i)=>{
+      if(direction==="left") return n*size+i;
+      if(direction==="right") return n*size+(size-1-i);
+      if(direction==="up") return i*size+n;
+      return (size-1-i)*size+n;
+    });
+    const result=slideLine(ids.map(i=>board[i]));
+    ids.forEach((id,i)=>next[id]=result.output[i]);
+    result.merges.forEach(i=>merges.push(ids[i]));
+    points+=result.points;
+  }
+  return {next,points,merges,changed:next.some((v,i)=>v!==board[i])};
+}
+function hasMove(board){return board.includes(0)||["left","up"].some(dir=>moveGrid(board,dir).changed)}
+function spawn(){
+  const empty=grid.flatMap((v,i)=>v===0?[i]:[]);
+  if(!empty.length)return -1;
+  const i=empty[Math.floor(Math.random()*empty.length)];grid[i]=Math.random()<.9?2:4;return i;
+}
+function setBest(){
+  if(score<=best)return;
+  best=score;try{localStorage.setItem("merge2048-best",String(best))}catch{}
+}
+function render(message){
+  cells.forEach((el,i)=>{
+    const v=grid[i],text=v?String(v):"";
+    el.className="tile"+(v>2048?" high":"")+(v>=1000?" long":"");
+    el.dataset.value=v;el.textContent=text;el.setAttribute("aria-label",text||"空格");
+    if(i===fresh||merged.includes(i)){void el.offsetWidth;el.classList.add(i===fresh?"spawn":"merge")}
+  });
+  fresh=-1;merged=[];
+  $("score").textContent=score;$("best").textContent=best;
+  $("undo").disabled=!previous;
+  document.querySelectorAll(".dir").forEach(btn=>btn.disabled=mode!=="play");
+  if(message)$("note").textContent=message;
+  $("overlay").hidden=mode==="play";
+  if(mode!=="play"){
+    const success=mode==="win";
+    $("overlay-title").textContent=success?"达成 2048！":"棋盘已满";
+    $("overlay-text").textContent=success?"挑战成功，继续合并可以刷新纪录。":"没有可以合并的数字了。你还可以撤销上一步。";
+    $("overlay-action").textContent=success?"继续挑战":"再玩一次";
+  }
+}
+function start(){
+  grid=Array(16).fill(0);score=0;won=false;previous=null;mode="play";spawn();fresh=spawn();
+  render("合并数字，直到出现 2048。");
+}
+function move(direction){
+  if(mode!=="play")return;
+  const result=moveGrid(grid,direction);
+  if(!result.changed)return;
+  previous={grid:grid.slice(),score,won};grid=result.next;score+=result.points;
+  fresh=spawn();merged=result.merges;setBest();
+  if(!won&&grid.includes(2048)){won=true;mode="win"}
+  else if(!hasMove(grid))mode="lose";
+  render(result.points?"合并得分 +"+result.points:"继续合并！");
+}
+$("reset").addEventListener("click",start);
+$("overlay-action").addEventListener("click",()=>{
+  if(mode==="win"){mode=hasMove(grid)?"play":"lose";render("继续挑战新的数字纪录。")}
+  else start();
+});
+$("undo").addEventListener("click",()=>{
+  if(!previous)return;
+  grid=previous.grid;score=previous.score;won=previous.won;previous=null;mode="play";render("已撤销上一步。");
+});
+document.querySelectorAll(".dir").forEach(btn=>btn.addEventListener("click",()=>move(btn.dataset.dir)));
+const keys={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down",a:"left",d:"right",w:"up",s:"down"};
+window.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const direction=keys[e.key]||keys[e.key.toLowerCase()];
+  if(direction){e.preventDefault();move(direction)}
+});
+let pointer=null;
+$("board").addEventListener("pointerdown",e=>{
+  if(!e.isPrimary||e.pointerType==="mouse"&&e.button!==0)return;
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+  $("board").setPointerCapture(e.pointerId);
+});
+$("board").addEventListener("pointerup",e=>{
+  if(!pointer||pointer.id!==e.pointerId)return;
+  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+  move(Math.abs(dx)>Math.abs(dy)?dx>0?"right":"left":dy>0?"down":"up");
+});
+$("board").addEventListener("pointercancel",()=>pointer=null);
+$("board").addEventListener("lostpointercapture",()=>pointer=null);
+start();
+</script>
+</body>
+</html>

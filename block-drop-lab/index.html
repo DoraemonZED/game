@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>俄罗斯方块实验室</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#08110e;color:#e3f4e9;--mint:#a9efbd;--muted:#87a69a;--line:#81c9a32b;--panel:#0c1915}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 12% 0%,#1a4032,transparent 54%),linear-gradient(150deg,#08110e,#111e19)}
+main{width:min(100%,720px);padding:22px;background:#0d1915ee;border:1px solid var(--line);border-radius:21px;box-shadow:0 24px 70px #0007}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h1{font-size:clamp(22px,4.4vw,34px);letter-spacing:-.04em;margin:0}h1 span{color:var(--mint)}.eyebrow{font:10px ui-monospace,monospace;color:var(--muted);letter-spacing:.14em;margin:3px 0 0}
+button{appearance:none;border:1px solid var(--line);background:#182d25;color:#dfefe5;font:700 13px system-ui,sans-serif;border-radius:9px;cursor:pointer;min-height:40px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:2px solid #cedf9e;outline-offset:3px}button:active{background:#335746;transform:translateY(1px)}.actions{display:flex;gap:6px;flex-shrink:0}.actions button{padding:7px 12px}.primary{background:var(--mint);color:#10251a;border-color:transparent}.primary:active{background:#7fd29f}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,240px);gap:14px;align-items:start}.board-wrap{position:relative;justify-self:center;width:min(100%,calc((100dvh - 168px)/2),300px);min-width:150px;aspect-ratio:1/2;border:1px solid #6ea98d68;background:#040b08;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #0006;touch-action:none}.board-wrap canvas{width:100%;height:100%;display:block}.overlay{position:absolute;inset:0;background:#07130ee9;display:grid;place-content:center;text-align:center;padding:16px;gap:8px}.overlay[hidden]{display:none}.overlay b{font-size:24px}.overlay span{font-size:12px;color:#a7c6b6}.overlay button{margin-top:10px}.side{display:grid;gap:9px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tile,.preview{background:#ffffff04;border:1px solid #a9efbd17;border-radius:10px;padding:9px 11px;min-width:0}.tile small,.preview small{display:block;font-size:10px;color:var(--muted);letter-spacing:.06em;margin-bottom:3px}.tile strong{font:700 19px ui-monospace,monospace;color:var(--mint)}.previews{display:grid;grid-template-columns:1fr 1fr;gap:6px}.preview canvas{display:block;width:100%;max-width:100px;height:44px;margin:auto}.preview small{display:flex;justify-content:space-between}.preview small span{font-size:9px}.control-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}.control-grid button{min-height:44px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;touch-action:none}.control-grid b{font:700 20px system-ui,sans-serif;line-height:1.1}.control-grid small{font-size:10px;color:#a3bbaf}.control-grid button[data-act=hard]{color:var(--mint);background:#17382b}.control-grid button[data-act=hold]{color:#e8d49d}.control-grid button:disabled{opacity:.5}.help{font-size:11px;line-height:1.55;color:var(--muted);margin:2px 0 0}.help strong{font-weight:600;color:#cde8d8}.status-line{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);padding:0 2px}.status-line span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#a9efbd;margin-right:5px}.status-line span[data-mode=paused]::before{background:#e8d49d}.status-line span[data-mode=over]::before{background:#f3a396}
+@media(max-width:600px) and (orientation:portrait){main{padding:12px;border-radius:15px;max-width:390px}header{margin-bottom:9px}.actions button{padding:5px 10px;min-height:36px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 94px;gap:9px}.board-wrap{width:min(100%,calc((100dvh - 210px)/2),260px);min-width:115px}.side{display:contents}.stats{grid-column:2;grid-row:1;align-self:start;grid-template-columns:1fr;gap:5px}.tile{padding:5px 7px}.tile strong{font-size:17px}.tile small{margin:0}.previews{grid-column:2;grid-row:1;align-self:end;grid-template-columns:1fr;gap:5px}.preview{padding:5px 7px}.preview canvas{height:38px}.preview small{margin:0}.control-grid{grid-column:1/-1;grid-template-columns:repeat(3,1fr);gap:6px}.control-grid button{min-height:48px}.status-line,.help{grid-column:1/-1}.status-line{order:3}.help{font-size:10px;order:4}}
+@media(max-height:510px) and (orientation:landscape){body{display:flex;justify-content:center;align-items:flex-start}main{padding:9px 13px;width:min(100%,690px);border-radius:13px}header{margin-bottom:7px}h1{font-size:20px}.eyebrow{display:none}.actions button{min-height:32px;padding:4px 12px}.layout{grid-template-columns:minmax(110px,1fr) minmax(190px,1.3fr);gap:10px}.board-wrap{width:min(100%,calc((100dvh - 82px)/2),200px);min-width:112px}.side{gap:4px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.tile{padding:4px 6px}.tile small{font-size:9px;margin:0}.tile strong{font-size:14px}.previews{gap:4px}.preview{padding:4px 7px}.preview canvas{height:30px}.preview small{margin:0}.control-grid{gap:4px}.control-grid button{min-height:39px}.control-grid b{font-size:17px}.control-grid small{font-size:9px}.help{font-size:10px}.status-line{font-size:10px}}
+@media(max-width:350px) and (orientation:portrait){.layout{grid-template-columns:minmax(0,1fr) 80px}.board-wrap{min-width:105px}.preview canvas{height:24px}.tile{padding:3px 6px}.tile strong{font-size:14px}.control-grid button{min-height:40px}}
+</style>
+</head>
+<body>
+<main aria-label="俄罗斯方块实验室">
+<header><div><h1>俄罗斯方块<span>实验室</span></h1><p class="eyebrow">BLOCK DROP / 10 × 20</p></div><div class="actions"><button id="pause">暂停</button><button class="primary" id="reset">重开</button></div></header>
+<div class="layout">
+<div class="board-wrap"><canvas id="board" width="300" height="600" aria-label="10列20行落块棋盘"></canvas><div class="overlay" id="overlay" hidden><b id="overlay-title"></b><span id="overlay-detail"></span><button class="primary" id="overlay-action"></button></div></div>
+<div class="side">
+<section class="stats" aria-label="游戏数据"><div class="tile"><small>分数</small><strong id="score">0</strong></div><div class="tile"><small>最高分</small><strong id="best">0</strong></div><div class="tile"><small>消除行数</small><strong id="lines">0</strong></div><div class="tile"><small>等级</small><strong id="level">1</strong></div></section>
+<section class="previews"><div class="preview"><small>下一块</small><canvas width="120" height="56" id="next" aria-label="下一块预览"></canvas></div><div class="preview"><small>暂存 <span>C</span></small><canvas width="120" height="56" id="hold" aria-label="暂存块预览"></canvas></div></section>
+<div class="control-grid" aria-label="触摸游戏操作">
+<button data-act="left" aria-label="左移"><b>←</b><small>左移</small></button>
+<button data-act="rotate" aria-label="旋转"><b>↻</b><small>旋转</small></button>
+<button data-act="right" aria-label="右移"><b>→</b><small>右移</small></button>
+<button data-act="down" aria-label="软降"><b>↓</b><small>软降</small></button>
+<button data-act="hard" aria-label="直接落底"><b>⇊</b><small>硬降</small></button>
+<button data-act="hold" aria-label="暂存"><b>◇</b><small>暂存</small></button>
+</div>
+<div class="status-line"><span id="state" data-mode="running">进行中</span><span>每消 10 行提速</span></div>
+<p class="help"><strong>键盘：</strong>方向键 / WASD 移动、旋转 · 空格硬降 · C 暂存 · P 暂停。触屏可长按左右与软降。</p>
+</div></div>
+</main>
+<script>
+"use strict";
+const W=10,H=20;
+const SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1],[0,0,0]],S:[[0,1,1],[1,1,0],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]]};
+const COLORS={I:'#6ddde3',O:'#f2ce77',T:'#b6a3ef',S:'#91ddab',Z:'#f38f9b',J:'#79a9e9',L:'#eeab72'};
+const copy=m=>m.map(r=>r.slice());
+const rotate=m=>m[0].map((_,x)=>m.map(r=>r[x]).reverse());
+const makeBoard=()=>Array.from({length:H},()=>Array(W).fill(null));
+class BlockGame{
+ constructor(){this.reset()}
+ reset(){this.board=makeBoard();this.bag=[];this.queue=[];this.held=null;this.holdUsed=false;this.score=0;this.lines=0;this.level=1;this.mode='running';this.fillQueue();this.spawn()}
+ drawBag(){let p=Object.keys(SHAPES);for(let i=p.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p}
+ pull(){if(!this.bag.length)this.bag=this.drawBag();return this.bag.pop()}
+ fillQueue(){while(this.queue.length<3)this.queue.push(this.pull())}
+ spawn(type){if(!type){type=this.queue.shift();this.fillQueue()}const matrix=copy(SHAPES[type]);this.piece={type,matrix,x:Math.floor((W-matrix.length)/2),y:type==='I'?-1:0};this.lockTime=0;if(!this.valid(this.piece.x,this.piece.y))this.mode='over'}
+ valid(x,y,matrix=this.piece.matrix){return matrix.every((r,dy)=>r.every((v,dx)=>!v||(x+dx>=0&&x+dx<W&&y+dy<H&&(y+dy<0||!this.board[y+dy][x+dx]))))}
+ move(dx,dy){if(this.mode!=='running')return false;const p=this.piece;if(!this.valid(p.x+dx,p.y+dy))return false;p.x+=dx;p.y+=dy;this.lockTime=0;return true}
+ turn(){if(this.mode!=='running')return false;const p=this.piece;if(p.type==='O')return true;const m=rotate(p.matrix);for(const [dx,dy] of [[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1],[-1,-1],[1,-1],[0,-2]]){if(this.valid(p.x+dx,p.y+dy,m)){p.x+=dx;p.y+=dy;p.matrix=m;this.lockTime=0;return true}}return false}
+ landing(){let y=this.piece.y;while(this.valid(this.piece.x,y+1))y++;return y}
+ clearRows(){const remaining=this.board.filter(r=>!r.every(Boolean));const n=H-remaining.length;while(remaining.length<H)remaining.unshift(Array(W).fill(null));this.board=remaining;if(n){this.score+=([0,100,300,500,800][n]||n*200)*this.level;this.lines+=n;this.level=1+Math.floor(this.lines/10)}return n}
+ lock(){let above=false;const p=this.piece;p.matrix.forEach((r,dy)=>r.forEach((v,dx)=>{if(v){if(p.y+dy<0)above=true;else this.board[p.y+dy][p.x+dx]=p.type}}));if(above){this.mode='over';return}this.clearRows();this.holdUsed=false;this.spawn()}
+ soft(){if(this.move(0,1))this.score++}
+ hard(){if(this.mode!=='running')return;const y=this.landing();this.score+=(y-this.piece.y)*2;this.piece.y=y;this.lock()}
+ hold(){if(this.mode!=='running'||this.holdUsed)return;const last=this.held;this.held=this.piece.type;this.spawn(last);this.holdUsed=true}
+}
+const game=new BlockGame();
+const $=id=>document.getElementById(id),ctx=$('board').getContext('2d');
+const localKey='block-drop-lab.highscore.v1';
+let best=0;try{const n=Number(localStorage.getItem(localKey));if(Number.isFinite(n)&&n>=0)best=Math.floor(n)}catch{}
+function block(c,x,y,s,color,ghost=false){c.fillStyle=ghost?color+'25':color;c.fillRect(x+1.5,y+1.5,s-3,s-3);c.strokeStyle=ghost?color+'99':'#ffffff35';c.lineWidth=ghost?1.5:1;c.strokeRect(x+2,y+2,s-4,s-4);if(!ghost){c.fillStyle='#ffffff26';c.fillRect(x+3,y+3,s-6,Math.max(2,s*.12))}}
+function preview(id,type){const c=$(id).getContext('2d');c.clearRect(0,0,120,56);if(!type){c.fillStyle='#6e8c7e';c.font='16px system-ui';c.textAlign='center';c.fillText('—',60,34);return}const cells=[];SHAPES[type].forEach((r,y)=>r.forEach((v,x)=>{if(v)cells.push([x,y])}));let minX=Math.min(...cells.map(p=>p[0])),maxX=Math.max(...cells.map(p=>p[0])),minY=Math.min(...cells.map(p=>p[1])),maxY=Math.max(...cells.map(p=>p[1]));const s=20,ox=(120-(maxX-minX+1)*s)/2,oy=(56-(maxY-minY+1)*s)/2;for(const [x,y] of cells)block(c,ox+(x-minX)*s,oy+(y-minY)*s,s,COLORS[type])}
+function render(){ctx.fillStyle='#07100d';ctx.fillRect(0,0,300,600);ctx.strokeStyle='#8bcda218';ctx.lineWidth=1;ctx.beginPath();for(let x=1;x<W;x++){ctx.moveTo(x*30+.5,0);ctx.lineTo(x*30+.5,600)}for(let y=1;y<H;y++){ctx.moveTo(0,y*30+.5);ctx.lineTo(300,y*30+.5)}ctx.stroke();
+game.board.forEach((r,y)=>r.forEach((v,x)=>{if(v)block(ctx,x*30,y*30,30,COLORS[v])}));const p=game.piece;if(game.mode!=='over'){const ly=game.landing();p.matrix.forEach((r,y)=>r.forEach((v,x)=>{if(v){if(ly!==p.y)block(ctx,(p.x+x)*30,(ly+y)*30,30,COLORS[p.type],true);block(ctx,(p.x+x)*30,(p.y+y)*30,30,COLORS[p.type])}}))}
+if(game.score>best){best=game.score;try{localStorage.setItem(localKey,String(best))}catch{}}
+for(const id of ['score','lines','level'])$(id).textContent=game[id];$('best').textContent=best;preview('next',game.queue[0]);preview('hold',game.held);$('state').textContent={running:'进行中',paused:'已暂停',over:'结束'}[game.mode];$('state').dataset.mode=game.mode;$('pause').textContent=game.mode==='paused'?'继续':'暂停';$('pause').disabled=game.mode==='over';document.querySelector('[data-act=hold]').disabled=game.holdUsed||game.mode!=='running';$('overlay').hidden=game.mode==='running';$('overlay-title').textContent=game.mode==='over'?'游戏结束':'已暂停';$('overlay-detail').textContent=game.mode==='over'?'本局分数 '+game.score:'休息片刻，棋盘已保留';$('overlay-action').textContent=game.mode==='over'?'再来一局':'继续游戏'}
+let elapsed=0,last=performance.now();
+function act(action){if(game.mode!=='running')return;switch(action){case'left':game.move(-1,0);break;case'right':game.move(1,0);break;case'down':game.soft();break;case'rotate':game.turn();break;case'hard':game.hard();elapsed=0;break;case'hold':game.hold();elapsed=0;break}render()}
+function toggle(){if(game.mode==='over')return;game.mode=game.mode==='running'?'paused':'running';elapsed=0;stopRepeats();render()}
+function reset(){stopRepeats();game.reset();elapsed=0;render()}
+function frame(now){const dt=Math.min(now-last,100);last=now;if(game.mode==='running'){elapsed+=dt;const interval=Math.max(70,850*Math.pow(.82,game.level-1));let changed=false;if(elapsed>=interval){elapsed=0;if(game.move(0,1))changed=true}
+if(!game.valid(game.piece.x,game.piece.y+1)){game.lockTime+=dt;if(game.lockTime>=480){game.lock();elapsed=0;changed=true}}else game.lockTime=0;if(changed)render()}requestAnimationFrame(frame)}
+const keys={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowDown:'down',s:'down',ArrowUp:'rotate',w:'rotate',' ':'hard',c:'hold'};
+const repeatable=new Set(['left','right','down']);const repeats=new Map();
+function stopRepeat(id){const t=repeats.get(id);if(t){clearTimeout(t.delay);clearInterval(t.interval);repeats.delete(id)}}
+function stopRepeats(){for(const id of repeats.keys())stopRepeat(id)}
+function startRepeat(id,action){if(repeats.has(id))return;act(action);if(!repeatable.has(action))return;const timer={};timer.delay=setTimeout(()=>{act(action);timer.interval=setInterval(()=>act(action),action==='down'?52:95)},165);repeats.set(id,timer)}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target instanceof HTMLButtonElement&&[' ','Enter'].includes(e.key))return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(key==='p'||key==='Escape'){e.preventDefault();if(!e.repeat)toggle();return}if(!keys[key])return;e.preventDefault();if(!e.repeat)startRepeat('k:'+key,keys[key])});
+document.addEventListener('keyup',e=>stopRepeat('k:'+(e.key.length===1?e.key.toLowerCase():e.key)));
+document.querySelectorAll('[data-act]').forEach(b=>{b.addEventListener('pointerdown',e=>{if(e.button!==0||b.disabled)return;e.preventDefault();b.setPointerCapture(e.pointerId);startRepeat('p:'+e.pointerId,b.dataset.act)});for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,e=>stopRepeat('p:'+e.pointerId));b.addEventListener('click',e=>{if(e.detail===0)act(b.dataset.act)});b.addEventListener('contextmenu',e=>e.preventDefault())});
+$('pause').onclick=toggle;$('reset').onclick=reset;$('overlay-action').onclick=()=>game.mode==='over'?reset():toggle();
+function suspend(){stopRepeats();if(game.mode==='running'){game.mode='paused';render()}}
+window.addEventListener('blur',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+render();requestAnimationFrame(frame)
+</script>
+</body></html>

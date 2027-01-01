@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1512">
+<title>推箱子 · Sokoban Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#08120f;--surface:#13251f;--border:#34554a;--text:#e9f4ed;--muted:#86aa9b;--mint:#b2f5d5;--accent:#7cdfb6;--amber:#f4bc7e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 25% 0%,#193d30 0%,transparent 45%),radial-gradient(ellipse at 100% 100%,#142d2c,transparent 45%),var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+button,select{font:inherit;color:inherit;cursor:pointer;background:#213b31;border:1px solid var(--border);border-radius:9px;padding:9px 13px;min-height:40px;transition:background .15s,border-color .15s}
+button:hover,select:hover{border-color:var(--accent);background:#2a4a3d}
+button:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+button.primary{background:var(--mint);color:#163629;border-color:var(--mint);font-weight:700}
+.shell{width:min(100%,1000px);margin:auto}
+.header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 20px}
+.eyebrow{font:700 10px/1.3 ui-monospace,monospace;letter-spacing:.2em;color:var(--accent);display:flex;gap:8px;align-items:center}
+.eyebrow:before{content:"";height:7px;width:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 10px #7cdfb6aa}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:6px 0 4px;letter-spacing:-.04em;font-weight:750}
+.sub{color:var(--muted);font-size:12px}.progress{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}.progress strong{color:var(--mint);font-size:20px}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(265px,.85fr);gap:16px}
+.panel{background:linear-gradient(145deg,#1a2c25da,#101e1adf);border:1px solid var(--border);border-radius:16px;box-shadow:0 15px 48px #0004;padding:18px;min-width:0}
+.board-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.board-top{display:flex;justify-content:space-between;align-items:center;width:100%;color:var(--muted);font-size:11px;letter-spacing:.12em}
+.status-light{color:var(--accent)}
+.board{--cols:6;--rows:5;display:grid;grid-template-columns:repeat(var(--cols),1fr);width:min(100%,480px,calc(480px * var(--cols) / var(--rows)));max-width:100%;aspect-ratio:var(--cols)/var(--rows);gap:3px;padding:7px;background:#0c1915;border:1px solid #355649;border-radius:12px;touch-action:none;user-select:none;position:relative}
+.cell{display:grid;place-items:center;min-width:0;min-height:0;aspect-ratio:1;background:#19352c;border:1px solid #264338;border-radius:5px;position:relative}
+.cell.void{background:transparent;border-color:transparent}.cell.wall{background:repeating-linear-gradient(0deg,#29493c 0 5px,#2d5041 5px 6px,#29493c 6px 12px);border-color:#466657;box-shadow:inset 0 1px 0 #ffffff12,inset 0 -2px 0 #10281c99}
+.cell.goal:before{position:absolute;inset:27%;border:2px dashed #8de4bb;border-radius:50%;content:"";opacity:.8}
+.crate{width:76%;height:76%;position:relative;border:2px solid #f4c382;border-radius:5px;background:linear-gradient(135deg,#c5834c,#9d5c36);box-shadow:inset 0 0 0 3px #7f472d55,0 3px 4px #0005;display:grid;place-items:center}
+.crate:before,.crate:after{content:"";width:72%;height:2px;background:#ffda9b9c;position:absolute;transform:rotate(45deg)}.crate:after{transform:rotate(-45deg)}
+.goal .crate{background:linear-gradient(145deg,#70cba0,#397b5c);border-color:#b6f4cb;box-shadow:inset 0 0 0 3px #1e6c4c77,0 0 8px #83e8b452}.goal .crate:before,.goal .crate:after{background:#d4ffe0b2}
+.worker{height:72%;width:72%;border-radius:50% 50% 42% 42%;border:2px solid #e6feff;background:linear-gradient(150deg,#d4f9ff,#77bcce);box-shadow:0 2px 6px #0008;display:grid;place-items:center;position:relative}
+.worker:before{content:"";width:62%;height:26%;border-radius:10px;background:#163b43;margin-top:-8%}.worker:after{content:"";position:absolute;top:28%;height:4%;width:28%;background:#9ff8d9;border-radius:10px}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;font-size:11px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}.swatch{width:11px;height:11px;border-radius:2px;background:#c5834c;border:1px solid #f4bc7e}.swatch.goal{border:1px dashed #8de4bb;background:transparent;border-radius:50%}.swatch.player{background:#a6e2ef;border-color:#e6feff;border-radius:50%}.swatch.done{background:#70cba0;border-color:#b6f4cb}
+.side{display:flex;flex-direction:column;gap:14px}
+.label{font-weight:700;font-size:11px;letter-spacing:.13em;color:var(--muted);text-transform:uppercase}
+.level-select{display:flex;align-items:center;gap:10px}.level-select select{flex:1;min-width:0;width:100%;padding-left:10px}
+.level-name{margin:0;font-size:21px;font-weight:750;letter-spacing:.02em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{border:1px solid #2d4b40;border-radius:10px;background:#0e2119a8;padding:10px 8px}
+.stat small{display:block;color:var(--muted);font-size:11px}.stat b{font:700 23px/1.3 ui-monospace,SFMono-Regular,monospace;color:var(--mint)}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.actions button{padding-inline:5px}
+.pad{display:grid;grid-template-columns:repeat(3, minmax(46px,60px));grid-template-rows:repeat(2,48px);gap:6px;justify-content:center;margin:auto;touch-action:manipulation;user-select:none}
+.pad button{padding:0;font-size:22px;font-weight:700;background:#1d3b2e;border-color:#456554}.pad button:active{background:#7cdfb6;color:#143a29}
+.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-row:2;grid-column:1}.pad button:nth-child(3){grid-row:2;grid-column:2}.pad button:nth-child(4){grid-row:2;grid-column:3}
+.message{min-height:39px;border-radius:9px;color:var(--muted);font-size:12px;background:#0e2119a8;border:1px solid #2d4b40;padding:9px 11px}.message.win{background:#1c4432;color:var(--mint);border-color:#79bb99}
+.instructions{font-size:12px;color:var(--muted);margin:0}.instructions strong{color:#d2f0df}
+footer a{color:var(--accent)}footer{font-size:11px;color:#718e82;margin:14px 0 0;text-align:center}
+@media(max-width:720px) and (orientation:portrait){body{padding-top:max(12px,env(safe-area-inset-top))}.header{margin:2px 0 12px}.header .sub{display:none}main{grid-template-columns:1fr;gap:10px}.panel{padding:12px;border-radius:13px}.board-panel{gap:8px}.board{width:min(100%,340px,calc(315px * var(--cols) / var(--rows)));gap:2px;padding:5px}.side{gap:10px}.level-name{font-size:17px}.stats .stat{padding:6px 8px}.stat b{font-size:19px}.level-select{gap:8px}.level-select select{min-height:38px}.actions button{min-height:42px}.message{min-height:34px;padding:6px 9px}.pad{grid-template-rows:repeat(2,45px);grid-template-columns:repeat(3,57px)}footer{margin:9px 0 0}}
+@media(max-height:500px) and (orientation:landscape){body{padding-top:max(7px,env(safe-area-inset-top));padding-bottom:max(7px,env(safe-area-inset-bottom))}.header{margin:0 0 7px}.header h1{font-size:23px;margin:3px 0}.header .sub,.eyebrow{display:none}footer{margin:4px 0 0;font-size:10px}.progress strong{font-size:15px}main{grid-template-columns:minmax(0,1fr) minmax(235px,.95fr);gap:10px}.panel{padding:9px;border-radius:11px}.board-panel{gap:5px}.board{width:min(100%,calc((100dvh - 96px) * var(--cols) / var(--rows)));gap:2px;padding:4px}.board-top{font-size:9px}.legend{gap:8px;font-size:10px}.side{gap:6px}.level-name{font-size:16px}.label{font-size:10px}.level-select select{min-height:32px;padding-block:5px}.stat{padding:4px 6px}.stat b{font-size:16px}.actions button{min-height:33px;padding-block:4px}.pad{grid-template-rows:repeat(2,38px);grid-template-columns:repeat(3,53px)}.pad button{min-height:38px}.instructions{font-size:11px}.message{min-height:29px;padding:4px 7px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="header"><div><div class="eyebrow">SOKOBAN / 物流实验室</div><h1>推箱子</h1><div class="sub">将物资准确送达指定位置，规划每一步。</div></div><div class="progress"><strong id="progress">0 / 11</strong><br>已完成关卡</div></header>
+<main>
+<section class="panel board-panel" aria-label="游戏棋盘"><div class="board-top"><span>WAREHOUSE / <span id="warehouse">01</span></span><span class="status-light" id="boardStatus">● READY</span></div><div id="board" class="board" role="img" aria-label="推箱子游戏棋盘"></div><div class="legend"><span><i class="swatch player"></i>玩家</span><span><i class="swatch"></i>箱子</span><span><i class="swatch goal"></i>目标</span><span><i class="swatch done"></i>已就位</span></div></section>
+<section class="panel side" aria-label="游戏控制">
+<div class="level-select"><label class="label" for="level">关卡</label><select id="level" aria-label="选择关卡"></select></div>
+<h2 id="levelName" class="level-name"></h2>
+<div class="stats"><div class="stat"><small>步数</small><b id="moves">0</b></div><div class="stat"><small>推箱</small><b id="pushes">0</b></div><div class="stat"><small>就位</small><b id="placed">0/1</b></div></div>
+<div class="actions"><button id="undo">↶ 撤销</button><button id="restart">↻ 重开</button><button id="next" class="primary" disabled>下一关 →</button></div>
+<div id="message" class="message" role="status" aria-live="polite"></div>
+<div class="pad" aria-label="方向控制"><button data-dir="U" aria-label="向上">↑</button><button data-dir="L" aria-label="向左">←</button><button data-dir="D" aria-label="向下">↓</button><button data-dir="R" aria-label="向右">→</button></div>
+<p class="instructions"><strong>操作：</strong>方向键 / WASD、方向按钮，或在棋盘上滑动。箱子只能向前推；角落未必能救回，必要时撤销。</p>
+</section></main>
+<footer>Microban (2000), David W. Skinner · 关卡经作者许可可自由分发，须保留署名 · <a href="https://www.onlinespiele-sammlung.de/sokoban/sokobangames/skinner/" target="_blank" rel="noopener noreferrer">关卡来源</a> · 进度保存在当前浏览器</footer>
+</div>
+<script>
+'use strict';
+const LEVELS=[{"name":"转角起步","map":["####","# .#","#  ###","#*@  #","#  $ #","#  ###","####"]},{"name":"交错目标","map":["######","#    #","# #@ #","# $* #","# .* #","#    #","######"]},{"name":"双箱走廊","map":["  ####","###  ####","#     $ #","# #  #$ #","# . .#@ #","#########"]},{"name":"横向调度","map":["########","#      #","# .**$@#","#      #","#####  #","    ####"]},{"name":"四箱仓库","map":[" #######"," #     #"," # .$. #","## $@$ #","#  .$. #","#      #","########"]},{"name":"长廊调度","map":["###### #####","#    ###   #","# $$     #@#","# $ #...   #","#   ########","#####"]},{"name":"六箱方阵","map":["#######","#     #","# .$. #","# $.$ #","# .$. #","# $.$ #","#  @  #","#######"]},{"name":"狭长通道","map":["  ######","  # ..@#","  # $$ #","  ## ###","   # #","   # #","#### #","#    ##","# #   #","#   # #","###   #","  #####"]},{"name":"折线仓库","map":["#####","#.  ##","#@$$ #","##   #"," ##  #","  ##.#","   ###"]},{"name":"深处目标","map":["      #####","      #.  #","      #.# #","#######.# #","# @ $ $ $ #","# # # # ###","#       #","#########"]},{"name":"分区调度","map":["  ######","  #    #","  # ##@##","### # $ #","# ..# $ #","#       #","#  ######","####"]}];
+const KEY='sokoban-microban-v1', $=id=>document.getElementById(id), DIR={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};
+let levelIndex=0, walls, floor, goals, cols, rows, player, boxes, moves, pushes, history, won=false, completed={};
+function readSave(){try{const data=JSON.parse(localStorage.getItem(KEY)||'{}');if(data&&typeof data==='object')return data}catch{}return {}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({level:levelIndex,completed}))}catch{}}
+const saved=readSave(); if(saved.completed&&typeof saved.completed==='object'){for(let i=0;i<LEVELS.length;i++){if(Number.isInteger(saved.completed[i])&&saved.completed[i]>=0)completed[i]=saved.completed[i]}}
+function loadLevel(i){levelIndex=Math.min(LEVELS.length-1,Math.max(0,i));const map=LEVELS[levelIndex].map;rows=map.length;cols=Math.max(...map.map(row=>row.length));walls=new Set();goals=new Set();boxes=new Set();map.forEach((row,y)=>[...row].forEach((c,x)=>{const n=y*cols+x;if(c==='#')walls.add(n);if(c==='.'||c==='*'||c==='+')goals.add(n);if(c==='$'||c==='*')boxes.add(n);if(c==='@'||c==='+')player=n}));floor=new Set([player]);const queue=[player];for(let j=0;j<queue.length;j++){for(const [dx,dy] of Object.values(DIR)){const n=position(queue[j],dx,dy);if(n>=0&&!walls.has(n)&&!floor.has(n)){floor.add(n);queue.push(n)}}}moves=pushes=0;history=[];won=false;$('message').textContent='把所有箱子推到绿色目标点。';$('message').classList.remove('win');render();save()}
+function render(){
+const board=$('board');board.style.setProperty('--cols',cols);board.style.setProperty('--rows',rows);board.dataset.level=levelIndex;board.dataset.player=player;board.dataset.boxes=[...boxes].sort((a,b)=>a-b).join(',');board.dataset.won=String(won);
+const frag=document.createDocumentFragment();for(let i=0;i<cols*rows;i++){const cell=document.createElement('div');cell.className='cell'+(walls.has(i)?' wall':floor.has(i)?'':' void')+(goals.has(i)?' goal':'');if(boxes.has(i)){const crate=document.createElement('div');crate.className='crate';cell.append(crate)}if(player===i){const worker=document.createElement('div');worker.className='worker';cell.append(worker)}frag.append(cell)}board.replaceChildren(frag);
+$('moves').textContent=moves;$('pushes').textContent=pushes;$('placed').textContent=[...boxes].filter(x=>goals.has(x)).length+'/'+goals.size;$('warehouse').textContent=String(levelIndex+1).padStart(2,'0');$('levelName').textContent=LEVELS[levelIndex].name;
+$('progress').textContent=Object.keys(completed).length+' / '+LEVELS.length;$('boardStatus').textContent=won?'● COMPLETE':'● READY';$('undo').disabled=!history.length;$('next').disabled=!won||levelIndex===LEVELS.length-1;
+$('level').replaceChildren(...LEVELS.map((l,i)=>{const o=document.createElement('option');o.value=i;o.textContent=String(i+1).padStart(2,'0')+' · '+l.name+(completed[i]!==undefined?' ✓':'');return o}));$('level').value=levelIndex;
+}
+function position(n,dx,dy){let x=n%cols+dx,y=Math.floor(n/cols)+dy;return x<0||x>=cols||y<0||y>=rows?-1:y*cols+x}
+function move(dir){if(won||!DIR[dir])return false;const [dx,dy]=DIR[dir],n=position(player,dx,dy);if(n<0||!floor.has(n))return false;let target=-1;if(boxes.has(n)){target=position(n,dx,dy);if(target<0||!floor.has(target)||boxes.has(target))return false}history.push({player,boxes:new Set(boxes),moves,pushes});if(target>=0){boxes.delete(n);boxes.add(target);pushes++}player=n;moves++;if([...boxes].every(x=>goals.has(x))){won=true;completed[levelIndex]=Math.min(completed[levelIndex]??Infinity,moves);save();$('message').textContent=levelIndex===LEVELS.length-1?'最后一关完成！可重玩任意关卡挑战更少步数。':'关卡完成！最佳 '+completed[levelIndex]+' 步，继续下一关。';$('message').classList.add('win')}else{$('message').textContent='把所有箱子推到绿色目标点。';$('message').classList.remove('win')}render();return true}
+function undo(){const prev=history.pop();if(!prev)return;({player,boxes,moves,pushes}=prev);won=false;$('message').textContent='已撤销一步。';$('message').classList.remove('win');render()}
+$('level').addEventListener('change',e=>loadLevel(Number(e.target.value)));$('undo').addEventListener('click',undo);$('restart').addEventListener('click',()=>loadLevel(levelIndex));$('next').addEventListener('click',()=>{if(won&&levelIndex+1<LEVELS.length)loadLevel(levelIndex+1)});
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.dir)));
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',w:'U',a:'L',s:'D',d:'R'}[e.key]||{w:'U',a:'L',s:'D',d:'R'}[e.key.toLowerCase()];if(d){e.preventDefault();move(d)}else if(e.key.toLowerCase()==='z'){e.preventDefault();undo()}else if(e.key.toLowerCase()==='r'){e.preventDefault();loadLevel(levelIndex)}});
+let gesture=null;const board=$('board');
+board.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};board.setPointerCapture(e.pointerId)});
+board.addEventListener('pointerup',e=>{if(!gesture||e.pointerId!==gesture.id)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.max(Math.abs(dx),Math.abs(dy))<15)return;move(Math.abs(dx)>Math.abs(dy)?dx>0?'R':'L':dy>0?'D':'U')});
+board.addEventListener('pointercancel',()=>gesture=null);board.addEventListener('lostpointercapture',()=>gesture=null);
+loadLevel(Number.isInteger(saved.level)?saved.level:0);
+</script>
+</body>
+</html>

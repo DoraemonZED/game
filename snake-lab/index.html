@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>贪吃蛇实验室</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,"PingFang SC",sans-serif;background:#08110f;color:#e8f5ec}
+*{box-sizing:border-box}
+body{min-height:100vh;min-height:100dvh;margin:0;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 20% 8%,#21493d 0,transparent 46%),linear-gradient(145deg,#07100e,#101b17)}
+main{width:min(100%,850px);padding:24px;border:1px solid #83d7a62f;border-radius:24px;background:#0d1915ee;box-shadow:0 24px 72px #0008}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+h1{margin:0;font-size:clamp(25px,4vw,40px);letter-spacing:-.055em;line-height:1.1}
+h1 span{color:#a9efbd}
+.kicker{color:#74968b;font:10px ui-monospace,monospace;letter-spacing:.14em;margin:7px 0 0}
+.badge{display:flex;align-items:center;gap:7px;color:#9be4af;font-size:11px;white-space:nowrap}
+.badge:before{content:"";width:7px;height:7px;background:#8ce5a7;border-radius:50%;box-shadow:0 0 12px #74efac88}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:16px;align-items:start}
+.stage{min-width:0}
+.field{position:relative;width:100%;aspect-ratio:1;border:1px solid #82dca731;border-radius:16px;overflow:hidden;background:#06100c;box-shadow:inset 0 0 30px #0007;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{display:block;width:100%;height:100%}
+.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:16px;background:#06130f9c;pointer-events:none}
+.overlay[hidden]{display:none}
+.overlay span{display:block;color:#9be4af;font:11px ui-monospace,monospace;letter-spacing:.16em;margin-bottom:8px}
+.overlay strong{font-size:clamp(21px,4vw,34px);letter-spacing:-.05em}
+.overlay p{margin:9px 0 0;color:#a4b9ad;font-size:12px}
+.legend{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:#779286;font-size:11px;margin:10px 1px 0}
+.legend b{color:#c4f5cd;font-weight:600}
+.sidebar{display:flex;flex-direction:column;gap:12px;min-width:0}
+.status{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.metric{min-width:0;padding:12px 10px;border:1px solid #ffffff10;border-radius:12px;background:#ffffff05}
+.metric small{display:block;margin-bottom:5px;color:#8aa69a;font-size:10px}
+.metric strong{display:block;font:800 19px ui-monospace,monospace;color:#dcf5e0;overflow-wrap:anywhere}
+.metric:first-child strong{color:#a9efbd}
+.metric:last-child strong{font:700 15px system-ui,sans-serif}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+button{font:700 13px system-ui,sans-serif;border:1px solid #7ec19938;border-radius:11px;background:#193a2e;color:#e6f8eb;cursor:pointer;min-height:44px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{background:#28533f}
+button:active{background:#32694d}
+button:focus-visible{outline:2px solid #b7f2c4;outline-offset:2px}
+#toggle{background:#a9efbd;color:#092015;border-color:#a9efbd}
+#toggle:hover{background:#c3f8cf}
+.control-panel{padding:12px 9px 10px;border-radius:14px;border:1px solid #82dca71b;background:#06100c77}
+.control-title{font-size:10px;text-align:center;color:#8aa69a;letter-spacing:.08em;margin:0 0 8px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,44px);gap:5px;margin:auto;max-width:185px;touch-action:none}
+.pad button{font-size:22px;line-height:1;min-height:0;border-radius:9px;touch-action:none}
+.pad button[data-dir="up"]{grid-column:2}
+.pad button[data-dir="left"]{grid-column:1;grid-row:2}
+.pad button[data-dir="down"]{grid-column:2;grid-row:2}
+.pad button[data-dir="right"]{grid-column:3;grid-row:2}
+.help{margin:0;color:#86a095;font-size:11px;line-height:1.6}
+.help kbd{font:600 10px ui-monospace,monospace;color:#b8d8c6}
+@media(min-width:760px) and (min-height:680px){main{width:min(850px,calc(100dvh + 70px))}.field{max-width:550px;margin:auto}}
+@media(max-width:620px) and (orientation:portrait){
+main{padding:14px;border-radius:19px}header{margin-bottom:10px}.layout{display:flex;flex-direction:column;gap:11px}.stage,.sidebar{width:100%}.field{max-width:min(100%,calc(100dvh - 300px));margin:auto}.sidebar{gap:9px}.status{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.metric{padding:8px 7px;border-radius:9px}.metric strong{font-size:16px}.metric:last-child strong{font-size:13px}.legend{margin-top:6px}.control-panel{padding:7px 8px}.control-title{margin-bottom:5px}.pad{max-width:220px;grid-template-rows:repeat(2,44px)}.help{text-align:center}.badge{font-size:10px}
+}
+@media(max-height:550px) and (orientation:landscape){
+body{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+main{width:min(100%,760px);padding:9px 14px;border-radius:16px}header{margin-bottom:7px;align-items:center}h1{font-size:23px}.kicker{font-size:9px;margin-top:3px}
+.layout{grid-template-columns:minmax(0,1fr) minmax(180px,235px);gap:12px;align-items:center}.field{width:min(100%,calc(100dvh - 105px));margin:auto;border-radius:12px}.legend{justify-content:center;margin-top:4px;font-size:10px}.sidebar{gap:7px}.metric{padding:7px 8px;border-radius:8px}.metric small{margin-bottom:2px}.metric strong{font-size:16px}.metric:last-child strong{font-size:13px}
+.control-panel{padding:5px 8px}.control-title{margin-bottom:3px}.pad{grid-template-rows:repeat(2,40px);max-width:190px;gap:4px}.actions button{min-height:38px}.help{font-size:10px;line-height:1.4}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>贪吃蛇<span>实验室</span></h1><p class="kicker">SNAKE / 20 × 20</p></div><div class="badge">经典模式</div></header>
+<div class="layout">
+<section class="stage">
+<div class="field" id="field">
+<canvas id="canvas" width="600" height="600" role="img" aria-label="贪吃蛇棋盘，20乘20格"></canvas>
+<div class="overlay" id="overlay"><div><span id="overlayTag">READY</span><strong id="overlayTitle">准备就绪</strong><p id="overlayText">吃掉能量晶体，不要撞到边界或自身</p></div></div>
+</div>
+<div class="legend"><span><b>◆</b> 能量晶体 +10</span><span>每吃 4 枚 · 速度升级</span></div>
+</section>
+<aside class="sidebar">
+<section class="status" aria-label="游戏统计">
+<div class="metric"><small>本局得分</small><strong id="score">0</strong></div>
+<div class="metric"><small>最高纪录</small><strong id="best">0</strong></div>
+<div class="metric"><small>速度等级</small><strong id="level">01</strong></div>
+<div class="metric"><small>状态</small><strong id="state" role="status">待命</strong></div>
+</section>
+<div class="actions"><button id="toggle" type="button">开始游戏</button><button id="reset" type="button">重新开始</button></div>
+<section class="control-panel" aria-label="方向控制"><p class="control-title">方向控制</p><div class="pad">
+<button type="button" data-dir="up" aria-label="上">↑</button>
+<button type="button" data-dir="left" aria-label="左">←</button>
+<button type="button" data-dir="down" aria-label="下">↓</button>
+<button type="button" data-dir="right" aria-label="右">→</button>
+</div></section>
+<p class="help">键盘 <kbd>↑ ↓ ← →</kbd> / <kbd>WASD</kbd> · <kbd>空格</kbd> 暂停<br>触屏在棋盘上滑动，或点击方向键。</p>
+</aside>
+</div>
+</main>
+<script>
+"use strict";
+const N=20,S=30,C=N*S,canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d");
+const $=id=>document.getElementById(id), dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+const keyName={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:"up",s:"down",a:"left",d:"right"};
+const storageKey="moke.snake.best.v1";
+let best=0;
+try{const record=Number(localStorage.getItem(storageKey));if(Number.isFinite(record)&&record>=0)best=Math.floor(record)}catch{}
+let snake,food,direction,turns,score,mode,timer=null;
+const eq=(a,b)=>a.x===b.x&&a.y===b.y;
+const level=()=>1+Math.floor(score/40);
+const delay=()=>Math.max(68,180-(level()-1)*13);
+function newFood(){
+ const blocked=new Set(snake.map(p=>p.y*N+p.x)),free=[];
+ for(let i=0;i<N*N;i++)if(!blocked.has(i))free.push(i);
+ if(!free.length)return null;
+ const k=free[Math.floor(Math.random()*free.length)];return{x:k%N,y:Math.floor(k/N)};
+}
+function update(){
+ $("score").textContent=score;$("best").textContent=best;$("level").textContent=String(level()).padStart(2,"0");
+ const texts={ready:["待命","开始游戏","READY","准备就绪","吃掉能量晶体，不要撞到边界或自身"],playing:["进行中","暂停"],paused:["已暂停","继续游戏","PAUSED","游戏暂停","点击继续或按空格恢复"],ended:["结束","再来一局","GAME OVER","本局结束","移动前注意方向与边界"],won:["胜利","再来一局","COMPLETE","棋盘满格！","所有晶体已被收集"]};
+ const t=texts[mode];$("state").textContent=t[0];$("toggle").textContent=t[1];$("overlay").hidden=mode==="playing";
+ if(mode!=="playing"){$("overlayTag").textContent=t[2];$("overlayTitle").textContent=t[3];$("overlayText").textContent=t[4]}
+}
+function rounded(x,y,w,h,r){
+ ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();ctx.fill();
+}
+function draw(){
+ ctx.fillStyle="#07130f";ctx.fillRect(0,0,C,C);
+ ctx.strokeStyle="#23443455";ctx.lineWidth=1;ctx.beginPath();
+ for(let i=1;i<N;i++){ctx.moveTo(i*S+.5,0);ctx.lineTo(i*S+.5,C);ctx.moveTo(0,i*S+.5);ctx.lineTo(C,i*S+.5)}
+ ctx.stroke();
+ if(food){
+  const x=(food.x+.5)*S,y=(food.y+.5)*S;
+  ctx.fillStyle="#e9bc7650";ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#f2c47f";ctx.beginPath();ctx.moveTo(x,y-10);ctx.lineTo(x+9,y);ctx.lineTo(x,y+10);ctx.lineTo(x-9,y);ctx.closePath();ctx.fill();
+ }
+ for(let i=snake.length-1;i>=0;i--){
+  const p=snake[i],x=p.x*S,y=p.y*S;
+  ctx.fillStyle=i===0?"#c1f6c9":`hsl(150 43% ${Math.max(30,49-i*.7)}%)`;
+  rounded(x+2,y+2,S-4,S-4,6);
+  if(i===0){
+   const cx=x+S/2+direction.x*5,cy=y+S/2+direction.y*5;
+   ctx.fillStyle="#133c2b";
+   for(const side of [-1,1]){ctx.beginPath();ctx.arc(cx-direction.y*side*5,cy+direction.x*side*5,2.2,0,Math.PI*2);ctx.fill()}
+  }
+ }
+}
+function stop(){if(timer!==null)clearTimeout(timer);timer=null}
+function schedule(){stop();if(mode==="playing")timer=setTimeout(tick,delay())}
+function reset(start=false){
+ stop();snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];direction=dirs.right;turns=[];score=0;food=newFood();mode=start?"playing":"ready";draw();update();schedule();
+}
+function pause(){if(mode!=="playing")return;mode="paused";stop();turns=[];update()}
+function toggle(){
+ if(mode==="playing"){pause();return}
+ if(mode==="ended"||mode==="won"){reset(true);return}
+ mode="playing";update();schedule();
+}
+function steer(name){
+ if(mode==="ended"||mode==="won"||mode==="paused")return;
+ const d=dirs[name];if(!d)return;
+ const last=turns.length?turns[turns.length-1]:direction;
+ if(eq(last,d)){if(mode==="ready")toggle();return}
+ if(last.x+d.x===0&&last.y+d.y===0||turns.length>=2)return;
+ turns.push(d);if(mode==="ready")toggle();
+}
+function tick(){
+ timer=null;if(mode!=="playing")return;
+ if(turns.length)direction=turns.shift();
+ const head={x:snake[0].x+direction.x,y:snake[0].y+direction.y};
+ const grow=food&&eq(head,food);
+ const body=grow?snake:snake.slice(0,-1);
+ if(head.x<0||head.x>=N||head.y<0||head.y>=N||body.some(p=>eq(head,p))){mode="ended";draw();update();return}
+ snake.unshift(head);
+ if(grow){
+  score+=10;if(score>best){best=score;try{localStorage.setItem(storageKey,String(best))}catch{}}
+  food=newFood();if(!food)mode="won";
+  update();
+ }else snake.pop();
+ draw();schedule();
+}
+$("toggle").addEventListener("click",toggle);
+$("reset").addEventListener("click",()=>reset(true));
+document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>steer(b.dataset.dir)));
+window.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const name=keyName[e.key]||keyName[e.key.toLowerCase()];
+ if(name){e.preventDefault();if(!e.repeat)steer(name)}
+ else if(e.code==="Space"&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)){e.preventDefault();if(!e.repeat)toggle()}
+ else if(e.key==="Escape")pause();
+});
+let gesture=null;
+$("field").addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};$("field").setPointerCapture?.(e.pointerId)});
+$("field").addEventListener("pointermove",e=>{
+ if(!gesture||gesture.id!==e.pointerId)return;
+ const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;
+ steer(Math.abs(dx)>Math.abs(dy)?dx>0?"right":"left":dy>0?"down":"up");
+ gesture.x=e.clientX;gesture.y=e.clientY;
+});
+function clearGesture(e){if(gesture?.id===e.pointerId)gesture=null}
+for(const event of ["pointerup","pointercancel","lostpointercapture"])$("field").addEventListener(event,clearGesture);
+window.addEventListener("blur",pause);document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+reset();
+</script>
+</body>
+</html>

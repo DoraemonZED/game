@@ -6,6 +6,36 @@
       "title": "扫雷实验室",
       "description": "经典 9×9 扫雷游戏，支持计时、插旗与移动端长按操作。",
       "uploadedAt": "2026-09-14T06:52:42.264Z"
+    },
+    {
+      "name": "snake-lab",
+      "title": "贪吃蛇实验室",
+      "description": "经典贪吃蛇，支持键盘方向键、触屏滑动与方向按钮，速度逐步提升。",
+      "uploadedAt": "2027-01-01T17:41:40.368Z"
+    },
+    {
+      "name": "block-drop-lab",
+      "title": "俄罗斯方块实验室",
+      "description": "经典俄罗斯方块，支持旋转、暂存、落点预览、加速与触屏操作。",
+      "uploadedAt": "2027-01-01T17:41:40.368Z"
+    },
+    {
+      "name": "merge-2048-lab",
+      "title": "2048 · 数字实验室",
+      "description": "滑动合并相同数字，支持撤销、最高分和达成目标后继续挑战。",
+      "uploadedAt": "2027-01-01T17:41:40.369Z"
+    },
+    {
+      "name": "gomoku-lab",
+      "title": "五子棋 · 方寸棋局",
+      "description": "15×15 棋盘，支持人机对战、同屏双人、悔棋和胜线显示。",
+      "uploadedAt": "2027-01-01T17:41:40.369Z"
+    },
+    {
+      "name": "sokoban-lab",
+      "title": "推箱子 · Microban 经典11关",
+      "description": "David W. Skinner 的经典关卡前11关，支持撤销、触屏滑动与本地进度保存。",
+      "uploadedAt": "2027-01-01T17:41:40.370Z"
     }
   ]
 }
