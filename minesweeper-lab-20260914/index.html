@@ -45,12 +45,12 @@ button{border:0;cursor:pointer;font:inherit}
 <div><small>状态</small><strong id="state" aria-live="polite">待命</strong></div>
 </section>
 <div class="tools">
-<div class="zoom"><button id="minus" aria-label="缩小">−</button><span id="zoomValue">100%</span><button id="plus" aria-label="放大">＋</button><button id="zoomReset">原始大小</button></div>
+<div class="zoom"><button id="minus" aria-label="缩小">−</button><span id="zoomValue">100%</span><button id="plus" aria-label="放大">＋</button><button id="zoomReset">全图</button></div>
 <div class="flag-mode"><button id="flagMode" aria-pressed="false">⚑ 插旗模式</button></div>
 </div>
 <div id="viewport"><canvas id="board" tabindex="0" aria-label="100×100 扫雷棋盘。方向键移动焦点，空格翻开，F 插旗。支持触屏拖动和双指缩放。"></canvas></div>
 <div class="navigator"><label for="navigator">横向</label><input id="navigator" type="range" min="0" max="1000" value="0" aria-label="棋盘横向位置"><span id="position">第 1–10 列</span></div><div class="navigator"><label for="navigatorY">纵向</label><input id="navigatorY" type="range" min="0" max="1000" value="0" aria-label="棋盘纵向位置"><span id="positionY">第 1–10 行</span></div>
-<p class="help">点击翻开 · 右键或长按插旗 · 双指缩放 · 单指拖动地图<br>插旗模式可快速标记 · 横纵滑杆可快速定位</p>
+<p class="help">点击翻开 · 右键或长按插旗 · 双指缩放 · 单指拖动地图<br>全图轻点可放大到局部 · 横纵滑杆可快速定位</p>
 </main>
 <script>
 const rows=100,cols=100,total=rows*cols,mineCount=2000;
@@ -61,10 +61,11 @@ const numberColors=['','#75c9ff','#a9efbd','#ff9e88','#c8a5ff','#fbd87a','#7debe
 const around=i=>{const r=Math.floor(i/cols),c=i%cols,a=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const nr=r+y,nc=c+x;if((x||y)&&nr>=0&&nr<rows&&nc>=0&&nc<cols)a.push(nr*cols+nc)}return a};
 const adjacent=Array.from({length:total},(_,i)=>around(i));
 const maxX=()=>Math.max(0,cols*cellSize-w),maxY=()=>Math.max(0,rows*cellSize-h);
+const fitSize=()=>Math.min(w/cols,h/rows),offsetX=()=>Math.max(0,(w-cols*cellSize)/2),offsetY=()=>Math.max(0,(h-rows*cellSize)/2);
 function setFlagMode(on){flagMode=on;$('flagMode').setAttribute('aria-pressed',String(on))}
 function reset(){
  clearInterval(timer);mines.fill(0);opened.fill(0);flags.fill(0);counts.fill(0);openedCount=flagCount=0;started=ended=won=false;hit=-1;focus=-1;panX=panY=0;
- time.textContent='0';left.textContent=mineCount;progress.textContent='0 / '+(total-mineCount);state.textContent='待命';setFlagMode(false);invalidate()
+ time.textContent='0';left.textContent=mineCount;progress.textContent='0 / '+(total-mineCount);state.textContent='待命';setFlagMode(false);zoomTo(fitSize());setPan(0,0)
 }
 function seed(safe){
  const safeZone=new Set([safe,...adjacent[safe]]);
@@ -87,6 +88,7 @@ function flag(i){
  left.textContent=mineCount-flagCount;invalidate()
 }
 function activate(i){if(i==null)return;flagMode?flag(i):open(i)}
+function tapCell(i){if(i==null)return;if(cellSize<18){const c=i%cols,r=Math.floor(i/cols);zoomTo(32);setPan((c+.5)*cellSize-w/2,(r+.5)*cellSize-h/2);return}activate(i)}
 function finish(win){
  ended=true;won=win;clearInterval(timer);state.textContent=win?'胜利':'触雷';
  if(started)time.textContent=Math.floor((Date.now()-startTime)/1000);
@@ -95,38 +97,39 @@ function finish(win){
 function invalidate(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
 function setPan(x,y){panX=Math.max(0,Math.min(maxX(),x));panY=Math.max(0,Math.min(maxY(),y));invalidate()}
 function resize(){
- const rect=board.getBoundingClientRect();w=rect.width;h=rect.height;dpr=Math.min(devicePixelRatio||1,2);board.width=Math.round(w*dpr);board.height=Math.round(h*dpr);setPan(panX,panY)
+ const wasFit=w>0&&h>0&&Math.abs(cellSize-fitSize())<.05;const rect=board.getBoundingClientRect();w=rect.width;h=rect.height;dpr=Math.min(devicePixelRatio||1,2);board.width=Math.round(w*dpr);board.height=Math.round(h*dpr);if(wasFit||cellSize<fitSize())zoomTo(fitSize());else setPan(panX,panY)
 }
 function draw(){
  if(!w||!h)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#050b09';ctx.fillRect(0,0,w,h);
  const c0=Math.max(0,Math.floor(panX/cellSize)),c1=Math.min(cols,Math.ceil((panX+w)/cellSize)),r0=Math.max(0,Math.floor(panY/cellSize)),r1=Math.min(rows,Math.ceil((panY+h)/cellSize));
- const gap=cellSize<18?1:2,s=cellSize-gap;
+ const gap=cellSize<8?.6:cellSize<18?1:2,s=cellSize-gap,ox=offsetX(),oy=offsetY();
  ctx.font='800 '+Math.max(8,Math.min(28,cellSize*.53))+'px ui-monospace,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
  for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++){
-  const i=r*cols+c,x=Math.round(c*cellSize-panX),y=Math.round(r*cellSize-panY),showMine=ended&&mines[i],badFlag=ended&&!won&&flags[i]&&!mines[i];
+  const i=r*cols+c,x=c*cellSize-panX+ox,y=r*cellSize-panY+oy,showMine=ended&&mines[i],badFlag=ended&&!won&&flags[i]&&!mines[i];
   ctx.fillStyle=i===hit?'#872d33':badFlag?'#4f2926':showMine&&!won&&!flags[i]?'#391d1d':opened[i]?'#0b1713':'#1a382d';
-  ctx.fillRect(x+1,y+1,s,s);
-  if(!opened[i]){ctx.strokeStyle=(c+1)%10===0||(r+1)%10===0?'#618875':'#29483b';ctx.lineWidth=1;ctx.strokeRect(x+1.5,y+1.5,Math.max(0,s-1),Math.max(0,s-1))}
+  ctx.fillRect(x+gap/2,y+gap/2,s,s);
+  if(!opened[i]&&cellSize>=12){ctx.strokeStyle=(c+1)%10===0||(r+1)%10===0?'#618875':'#29483b';ctx.lineWidth=1;ctx.strokeRect(x+1.5,y+1.5,Math.max(0,s-1),Math.max(0,s-1))}
   let label='',color='';
   if(badFlag){label='×';color='#ff9e88'}else if(flags[i]||showMine&&won){label='⚑';color='#ffd67a'}else if(showMine){label='✹';color='#ff7d7d'}else if(opened[i]&&counts[i]){label=String(counts[i]);color=numberColors[counts[i]]}
-  if(label){ctx.fillStyle=color;ctx.fillText(label,x+cellSize/2,y+cellSize/2+1)}
+  if(label){ctx.fillStyle=color;if(cellSize>=12)ctx.fillText(label,x+cellSize/2,y+cellSize/2+1);else ctx.fillRect(x+cellSize*.27,y+cellSize*.27,cellSize*.46,cellSize*.46)}
   if(i===focus){ctx.strokeStyle='#b8f4ca';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,Math.max(0,s-2),Math.max(0,s-2))}
  }
+ if(cellSize<12){ctx.strokeStyle='#527868';ctx.lineWidth=.8;ctx.beginPath();for(let n=0;n<=100;n+=10){const x=n*cellSize-panX+ox,y=n*cellSize-panY+oy;ctx.moveTo(x,Math.max(0,oy-panY));ctx.lineTo(x,Math.min(h,rows*cellSize+oy-panY));ctx.moveTo(Math.max(0,ox-panX),y);ctx.lineTo(Math.min(w,cols*cellSize+ox-panX),y)}ctx.stroke()}
  navigator.value=maxX()?Math.round(panX/maxX()*1000):0;navigatorY.value=maxY()?Math.round(panY/maxY()*1000):0;
  $('position').textContent='第 '+(c0+1)+'–'+c1+' 列';$('positionY').textContent='第 '+(r0+1)+'–'+r1+' 行';
 }
-function cellAt(x,y){const rect=board.getBoundingClientRect();const c=Math.floor((panX+x-rect.left)/cellSize),r=Math.floor((panY+y-rect.top)/cellSize);return r>=0&&r<rows&&c>=0&&c<cols?r*cols+c:null}
+function cellAt(x,y){const rect=board.getBoundingClientRect();const c=Math.floor((panX+x-rect.left-offsetX())/cellSize),r=Math.floor((panY+y-rect.top-offsetY())/cellSize);return r>=0&&r<rows&&c>=0&&c<cols?r*cols+c:null}
 function zoomTo(size,cx,cy,anchor){
  const rect=board.getBoundingClientRect(),px=(cx??rect.left+w/2)-rect.left,py=(cy??rect.top+h/2)-rect.top;
- const x=anchor?.x??(panX+px)/cellSize,y=anchor?.y??(panY+py)/cellSize;
- cellSize=Math.max(8,Math.min(64,Math.round(size*2)/2));$('zoomValue').textContent=Math.round(cellSize/32*100)+'%';
- setPan(x*cellSize-px,y*cellSize-py)
+ const x=anchor?.x??(panX+px-offsetX())/cellSize,y=anchor?.y??(panY+py-offsetY())/cellSize;
+ const fit=fitSize();cellSize=size<=fit*1.01?fit:Math.max(fit,Math.min(64,Math.round(size*10)/10));$('zoomValue').textContent=Math.abs(cellSize-fit)<.05?'全图':Math.round(cellSize/32*100)+'%';
+ setPan(x*cellSize-px+offsetX(),y*cellSize-py+offsetY())
 }
-$('minus').onclick=()=>zoomTo(cellSize/1.2);$('plus').onclick=()=>zoomTo(cellSize*1.2);$('zoomReset').onclick=()=>zoomTo(32);
+$('minus').onclick=()=>zoomTo(cellSize/1.2);$('plus').onclick=()=>zoomTo(cellSize*1.2);$('zoomReset').onclick=()=>zoomTo(fitSize());
 $('flagMode').onclick=()=>setFlagMode(!flagMode);$('reset').onclick=reset;
 navigator.addEventListener('input',()=>setPan(maxX()*Number(navigator.value)/1000,panY));
 navigatorY.addEventListener('input',()=>setPan(panX,maxY()*Number(navigatorY.value)/1000));
-board.addEventListener('contextmenu',e=>{e.preventDefault();if(e.pointerType==='touch'||e.pointerType==='pen'||e.sourceCapabilities?.firesTouchEvents)return;const i=cellAt(e.clientX,e.clientY);if(i!==null)flag(i)});
+board.addEventListener('contextmenu',e=>{e.preventDefault();if(e.pointerType==='touch'||e.pointerType==='pen'||e.sourceCapabilities?.firesTouchEvents)return;const i=cellAt(e.clientX,e.clientY);if(i!==null){if(cellSize<18)tapCell(i);else flag(i)}});
 let pointers=new Map,gesture=null,longTimer=null;
 const clearLong=()=>{clearTimeout(longTimer);longTimer=null};
 const pair=()=>{const [a,b]=pointers.values();return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}};
@@ -134,10 +137,10 @@ board.addEventListener('pointerdown',e=>{
  if(e.button!==0)return;e.preventDefault();board.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pointers.size===1){
   gesture={kind:'tap',id:e.pointerId,index:cellAt(e.clientX,e.clientY),x:e.clientX,y:e.clientY,scrollX:panX,scrollY:panY};
-  if(e.pointerType!=='mouse'&&gesture.index!==null)longTimer=setTimeout(()=>{if(gesture?.kind==='tap'){flag(gesture.index);gesture.kind='long'}},500)
+  if(e.pointerType!=='mouse'&&gesture.index!==null&&cellSize>=18)longTimer=setTimeout(()=>{if(gesture?.kind==='tap'){flag(gesture.index);gesture.kind='long'}},500)
  }else if(pointers.size===2){
   clearLong();const p=pair(),rect=board.getBoundingClientRect();
-  gesture={kind:'pinch',size:cellSize,d:Math.max(1,p.d),anchor:{x:(panX+p.x-rect.left)/cellSize,y:(panY+p.y-rect.top)/cellSize}}
+  gesture={kind:'pinch',size:cellSize,d:Math.max(1,p.d),anchor:{x:(panX+p.x-rect.left-offsetX())/cellSize,y:(panY+p.y-rect.top-offsetY())/cellSize}}
  }else{clearLong();gesture={kind:'ignore'}}
 });
 board.addEventListener('pointermove',e=>{
@@ -150,7 +153,7 @@ board.addEventListener('pointermove',e=>{
 });
 function endPointer(e,cancelled){
  if(!pointers.has(e.pointerId))return;clearLong();
- if(!cancelled&&pointers.size===1&&gesture?.kind==='tap'&&gesture.id===e.pointerId)activate(gesture.index);
+ if(!cancelled&&pointers.size===1&&gesture?.kind==='tap'&&gesture.id===e.pointerId)tapCell(gesture.index);
  pointers.delete(e.pointerId);if(pointers.size===1){const [id,p]=pointers.entries().next().value;gesture={kind:'pan',id,x:p.x,y:p.y,scrollX:panX,scrollY:panY}}else gesture=null;
 }
 board.addEventListener('pointerup',e=>endPointer(e,false));board.addEventListener('pointercancel',e=>endPointer(e,true));board.addEventListener('lostpointercapture',e=>endPointer(e,true));
