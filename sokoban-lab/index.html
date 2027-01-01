@@ -32,10 +32,9 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(265px,.85fr);gap
 .crate{width:76%;height:76%;position:relative;border:2px solid #f4c382;border-radius:5px;background:linear-gradient(135deg,#c5834c,#9d5c36);box-shadow:inset 0 0 0 3px #7f472d55,0 3px 4px #0005;display:grid;place-items:center}
 .crate:before,.crate:after{content:"";width:72%;height:2px;background:#ffda9b9c;position:absolute;transform:rotate(45deg)}.crate:after{transform:rotate(-45deg)}
 .goal .crate{background:linear-gradient(145deg,#70cba0,#397b5c);border-color:#b6f4cb;box-shadow:inset 0 0 0 3px #1e6c4c77,0 0 8px #83e8b452}.goal .crate:before,.goal .crate:after{background:#d4ffe0b2}
-.worker{height:72%;width:72%;border-radius:50% 50% 42% 42%;border:2px solid #e6feff;background:linear-gradient(150deg,#d4f9ff,#77bcce);box-shadow:0 2px 6px #0008;display:grid;place-items:center;position:relative}
-.worker:before{content:"";width:62%;height:26%;border-radius:10px;background:#163b43;margin-top:-8%}.worker:after{content:"";position:absolute;top:28%;height:4%;width:28%;background:#9ff8d9;border-radius:10px}
+.worker{height:88%;width:80%;display:block;position:relative;z-index:1;overflow:visible;filter:drop-shadow(0 2px 2px #0009)}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;font-size:11px;color:var(--muted)}
-.legend span{display:flex;align-items:center;gap:5px}.swatch{width:11px;height:11px;border-radius:2px;background:#c5834c;border:1px solid #f4bc7e}.swatch.goal{border:1px dashed #8de4bb;background:transparent;border-radius:50%}.swatch.player{background:#a6e2ef;border-color:#e6feff;border-radius:50%}.swatch.done{background:#70cba0;border-color:#b6f4cb}
+.legend span{display:flex;align-items:center;gap:5px}.swatch{width:11px;height:11px;border-radius:2px;background:#c5834c;border:1px solid #f4bc7e}.swatch.goal{border:1px dashed #8de4bb;background:transparent;border-radius:50%}.legend .player-icon{width:17px;height:20px;flex:none;overflow:visible}.swatch.done{background:#70cba0;border-color:#b6f4cb}
 .side{display:flex;flex-direction:column;gap:14px}
 .label{font-weight:700;font-size:11px;letter-spacing:.13em;color:var(--muted);text-transform:uppercase}
 .level-select{display:flex;align-items:center;gap:10px}.level-select select{flex:1;min-width:0;width:100%;padding-left:10px}
@@ -56,10 +55,24 @@ footer a{color:var(--accent)}footer{font-size:11px;color:#718e82;margin:14px 0 0
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="worker-icon" viewBox="0 0 48 56">
+<ellipse cx="24" cy="53" rx="16" ry="3" fill="#06110e" opacity=".55"/>
+<!-- Two boots and trouser legs -->
+<path d="M13 36h10v14h-5l-1 3H9v-5l4-2zm22 0H25v14h5l1 3h8v-5l-4-2z" fill="#416481" stroke="#09242c" stroke-width="1.7" stroke-linejoin="round"/>
+<!-- Hands, sleeves and jacket -->
+<path d="M15 23l-7 6-3 9 6 3 5-10 0 7h16v-7l5 10 6-3-3-9-7-6z" fill="#65c2d6" stroke="#11383d" stroke-width="2" stroke-linejoin="round"/>
+<path d="M5 38l6 3-2 4-5-2zM43 38l-6 3 2 4 5-2z" fill="#f0b886" stroke="#713f24" stroke-width="1.2"/>
+<path d="M16 25l8 4 8-4v13H16z" fill="#4094ab"/><path d="M19 29v8m10-8v8" stroke="#b4e6eb" stroke-width="2.5" stroke-linecap="round"/>
+<!-- Head and recognisable face -->
+<rect x="15" y="7" width="18" height="19" rx="8" fill="#ffd2a2" stroke="#573b2e" stroke-width="1.8"/>
+<path d="M13 12V9a11 11 0 0 1 22 0v3h3v4H10v-4z" fill="#f8cf6e" stroke="#866332" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M24 2v9" stroke="#fff2aa" stroke-width="3" stroke-linecap="round"/>
+<circle cx="20" cy="19" r="1.4" fill="#28352e"/><circle cx="28" cy="19" r="1.4" fill="#28352e"/><path d="M22 23h4" stroke="#a46750" stroke-width="1.5" stroke-linecap="round"/>
+</symbol></defs></svg>
 <div class="shell">
 <header class="header"><div><div class="eyebrow">SOKOBAN / 物流实验室</div><h1>推箱子</h1><div class="sub">将物资准确送达指定位置，规划每一步。</div></div><div class="progress"><strong id="progress">0 / 11</strong><br>已完成关卡</div></header>
 <main>
-<section class="panel board-panel" aria-label="游戏棋盘"><div class="board-top"><span>WAREHOUSE / <span id="warehouse">01</span></span><span class="status-light" id="boardStatus">● READY</span></div><div id="board" class="board" role="img" aria-label="推箱子游戏棋盘"></div><div class="legend"><span><i class="swatch player"></i>玩家</span><span><i class="swatch"></i>箱子</span><span><i class="swatch goal"></i>目标</span><span><i class="swatch done"></i>已就位</span></div></section>
+<section class="panel board-panel" aria-label="游戏棋盘"><div class="board-top"><span>WAREHOUSE / <span id="warehouse">01</span></span><span class="status-light" id="boardStatus">● READY</span></div><div id="board" class="board" role="img" aria-label="推箱子游戏棋盘"></div><div class="legend"><span><svg class="player-icon" aria-hidden="true" viewBox="0 0 48 56"><use href="#worker-icon"/></svg>玩家</span><span><i class="swatch"></i>箱子</span><span><i class="swatch goal"></i>目标</span><span><i class="swatch done"></i>已就位</span></div></section>
 <section class="panel side" aria-label="游戏控制">
 <div class="level-select"><label class="label" for="level">关卡</label><select id="level" aria-label="选择关卡"></select></div>
 <h2 id="levelName" class="level-name"></h2>
@@ -82,7 +95,7 @@ const saved=readSave(); if(saved.completed&&typeof saved.completed==='object'){f
 function loadLevel(i){levelIndex=Math.min(LEVELS.length-1,Math.max(0,i));const map=LEVELS[levelIndex].map;rows=map.length;cols=Math.max(...map.map(row=>row.length));walls=new Set();goals=new Set();boxes=new Set();map.forEach((row,y)=>[...row].forEach((c,x)=>{const n=y*cols+x;if(c==='#')walls.add(n);if(c==='.'||c==='*'||c==='+')goals.add(n);if(c==='$'||c==='*')boxes.add(n);if(c==='@'||c==='+')player=n}));floor=new Set([player]);const queue=[player];for(let j=0;j<queue.length;j++){for(const [dx,dy] of Object.values(DIR)){const n=position(queue[j],dx,dy);if(n>=0&&!walls.has(n)&&!floor.has(n)){floor.add(n);queue.push(n)}}}moves=pushes=0;history=[];won=false;$('message').textContent='把所有箱子推到绿色目标点。';$('message').classList.remove('win');render();save()}
 function render(){
 const board=$('board');board.style.setProperty('--cols',cols);board.style.setProperty('--rows',rows);board.dataset.level=levelIndex;board.dataset.player=player;board.dataset.boxes=[...boxes].sort((a,b)=>a-b).join(',');board.dataset.won=String(won);
-const frag=document.createDocumentFragment();for(let i=0;i<cols*rows;i++){const cell=document.createElement('div');cell.className='cell'+(walls.has(i)?' wall':floor.has(i)?'':' void')+(goals.has(i)?' goal':'');if(boxes.has(i)){const crate=document.createElement('div');crate.className='crate';cell.append(crate)}if(player===i){const worker=document.createElement('div');worker.className='worker';cell.append(worker)}frag.append(cell)}board.replaceChildren(frag);
+const frag=document.createDocumentFragment();for(let i=0;i<cols*rows;i++){const cell=document.createElement('div');cell.className='cell'+(walls.has(i)?' wall':floor.has(i)?'':' void')+(goals.has(i)?' goal':'');if(boxes.has(i)){const crate=document.createElement('div');crate.className='crate';cell.append(crate)}if(player===i){const worker=document.createElementNS('http://www.w3.org/2000/svg','svg');worker.setAttribute('class','worker');worker.setAttribute('viewBox','0 0 48 56');worker.setAttribute('aria-label','玩家');const icon=document.createElementNS('http://www.w3.org/2000/svg','use');icon.setAttribute('href','#worker-icon');worker.append(icon);cell.append(worker)}frag.append(cell)}board.replaceChildren(frag);
 $('moves').textContent=moves;$('pushes').textContent=pushes;$('placed').textContent=[...boxes].filter(x=>goals.has(x)).length+'/'+goals.size;$('warehouse').textContent=String(levelIndex+1).padStart(2,'0');$('levelName').textContent=LEVELS[levelIndex].name;
 $('progress').textContent=Object.keys(completed).length+' / '+LEVELS.length;$('boardStatus').textContent=won?'● COMPLETE':'● READY';$('undo').disabled=!history.length;$('next').disabled=!won||levelIndex===LEVELS.length-1;
 $('level').replaceChildren(...LEVELS.map((l,i)=>{const o=document.createElement('option');o.value=i;o.textContent=String(i+1).padStart(2,'0')+' · '+l.name+(completed[i]!==undefined?' ✓':'');return o}));$('level').value=levelIndex;
