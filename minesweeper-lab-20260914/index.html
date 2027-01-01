@@ -7,15 +7,15 @@
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#08110f;color:#e8f5ec}
 *{box-sizing:border-box}
-body{min-height:100dvh;margin:0;display:grid;place-items:center;padding:12px;background:radial-gradient(circle at 20% 10%,#21493d 0,transparent 42%),linear-gradient(145deg,#07100e,#101b17)}
-main{width:min(100%,1350px);min-width:0;padding:24px;border:1px solid #83d7a62f;border-radius:24px;background:#0d1915dd;box-shadow:0 30px 80px #0008}
+body{min-height:100svh;margin:0;padding:12px;background:radial-gradient(circle at 20% 10%,#18362d 0,transparent 42%),#0a1511}
+main{width:min(100%,1350px);min-width:0;margin:0 auto;padding:16px 12px}
 header{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
 h1{margin:0;font-size:clamp(24px,4vw,40px);letter-spacing:-.05em}
 h1 span{color:#a9efbd}
 header p{margin:6px 0 0;color:#769387;font:11px ui-monospace,monospace;letter-spacing:.12em}
 button{border:0;cursor:pointer;font:inherit}
 #reset{padding:11px 15px;border-radius:11px;color:#092015;background:#a9efbd;font-weight:800;white-space:nowrap}
-.config{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:9px 10px;border:1px solid #ffffff10;border-radius:11px;background:#ffffff05}.config label{display:flex;align-items:center;gap:5px;color:#a9c7b7;font-size:12px}.config input{width:62px;min-width:0;border:1px solid #83d7a633;border-radius:7px;background:#081610;color:#e8f5ec;padding:5px 7px;font:16px ui-monospace,monospace}.config button{border:1px solid #83d7a633;border-radius:8px;color:#cee7d7;background:#183229;padding:7px 12px;white-space:nowrap}.config #mineInput{width:76px}.config small{font-size:11px;color:#8da99d}.navigator input:disabled{opacity:.4;cursor:default}
+.config{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:9px 10px;border:1px solid #ffffff10;border-radius:11px;background:#ffffff05}.config label{display:flex;align-items:center;gap:5px;color:#a9c7b7;font-size:12px}.config input{width:62px;min-width:0;border:1px solid #83d7a633;border-radius:7px;background:#081610;color:#e8f5ec;padding:5px 7px;font:16px ui-monospace,monospace}.config button{border:1px solid #83d7a633;border-radius:8px;color:#cee7d7;background:#183229;padding:7px 12px;white-space:nowrap}.config #mineInput{width:76px}.config small{font-size:11px;color:#8da99d}
 .status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .status div{min-width:0;padding:10px 13px;border:1px solid #ffffff10;border-radius:11px;background:#ffffff05}
 .status small{display:block;margin-bottom:4px;color:#8da99d;font-size:10px}
@@ -25,15 +25,12 @@ button{border:0;cursor:pointer;font:inherit}
 .tools button{min-width:38px;min-height:38px;padding:6px 10px;border:1px solid #83d7a633;border-radius:9px;color:#cee7d7;background:#183229;touch-action:manipulation}
 .tools button[aria-pressed=true]{color:#ffd67a;border-color:#ffd67a;background:#493b1f}
 #zoomValue{min-width:43px;text-align:center;font:12px ui-monospace,monospace;color:#a9c7b7}
-#viewport{position:relative;width:100%;height:clamp(190px,56dvh,650px);overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:1px solid #83d7a632;border-radius:12px;background:#050b09}
+#viewport{position:relative;width:100%;height:clamp(190px,56svh,650px);overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:transparent}
 #board{display:block;width:100%;height:100%;touch-action:none;outline:none}
 #board:focus-visible{outline:2px solid #a9efbd;outline-offset:-3px}
-.navigator{display:flex;align-items:center;gap:10px;margin-top:11px}
-.navigator label{font-size:11px;color:#91a89c;white-space:nowrap}.navigator input{flex:1;min-width:0;accent-color:#a9efbd;cursor:pointer}
-#position,#positionY{white-space:nowrap;font:11px ui-monospace,monospace;color:#a1b8ab}
 .help{margin:12px 0 0;color:#91a89c;font-size:12px;line-height:1.65;text-align:center}
-@media(max-width:600px){main{padding:12px;border-radius:16px}body{padding:7px}.config{gap:5px;padding:7px 6px;margin-bottom:9px}.config input{width:51px}.config #mineInput{width:64px}.config small{flex:1 0 100%;text-align:left}#viewport{height:clamp(190px,49dvh,500px)}.status div{padding:8px 5px}.status strong{font-size:13px}header{margin-bottom:12px}.tools button{min-height:40px}.help{font-size:11px}}
-@media(max-height:480px) and (orientation:landscape){body{padding:6px}main{padding:10px}header,.status{margin-bottom:8px}h1{font-size:22px}header p{margin-top:2px}.status div{padding:6px 9px}.tools{margin-bottom:5px}.help{margin-top:5px}.navigator{margin-top:5px}#viewport{height:50dvh}}
+@media(max-width:600px){main{padding:10px 4px}body{padding:8px}.config{gap:5px;padding:7px 6px;margin-bottom:9px}.config input{width:51px}.config #mineInput{width:64px}.config small{flex:1 0 100%;text-align:left}#viewport{height:clamp(190px,55svh,500px)}.status div{padding:8px 5px}.status strong{font-size:13px}header{margin-bottom:12px}.tools button{min-height:40px}.help{font-size:11px}}
+@media(max-height:480px) and (orientation:landscape){body{padding:6px}main{padding:10px}header,.status{margin-bottom:8px}h1{font-size:22px}header p{margin-top:2px}.status div{padding:6px 9px}.tools{margin-bottom:5px}.help{margin-top:5px}#viewport{height:50svh}}
 </style>
 </head>
 <body>
@@ -51,12 +48,11 @@ button{border:0;cursor:pointer;font:inherit}
 <div class="flag-mode"><button id="flagMode" aria-pressed="false">⚑ 插旗模式</button></div>
 </div>
 <div id="viewport"><canvas id="board" tabindex="0" aria-label="扫雷棋盘。方向键移动焦点，空格翻开，F 插旗。支持触屏拖动和双指缩放。"></canvas></div>
-<div class="navigator"><label for="navigator">横向</label><input id="navigator" type="range" min="0" max="1000" value="0" aria-label="棋盘横向位置"><span id="position">第 1–10 列</span></div><div class="navigator"><label for="navigatorY">纵向</label><input id="navigatorY" type="range" min="0" max="1000" value="0" aria-label="棋盘纵向位置"><span id="positionY">第 1–10 行</span></div>
-<p class="help">点击翻开 · 右键或长按插旗 · 双指缩放 · 单指拖动地图<br>小格子轻点先放大 · 横纵滑杆可快速定位</p>
+<p class="help">点击翻开 · 右键或长按插旗 · 双指缩放 · 单指拖动地图<br>小格子轻点先放大 · 全图按钮返回整个棋盘</p>
 </main>
 <script>
 let rows=10,cols=10,total=100,mineCount=50;
-const $=id=>document.getElementById(id),board=$('board'),viewport=$('viewport'),ctx=board.getContext('2d'),left=$('left'),time=$('time'),state=$('state'),progress=$('progress'),navigator=$('navigator'),navigatorY=$('navigatorY');
+const $=id=>document.getElementById(id),board=$('board'),viewport=$('viewport'),ctx=board.getContext('2d'),left=$('left'),time=$('time'),state=$('state'),progress=$('progress');
 let mines,opened,flags,counts,adjacent;
 let openedCount=0,flagCount=0,started=false,ended=false,won=false,hit=-1,timer,startTime,flagMode=false,cellSize=32,panX=0,panY=0,w=0,h=0,dpr=1,focus=-1,frame=0;
 const numberColors=['','#75c9ff','#a9efbd','#ff9e88','#c8a5ff','#fbd87a','#7debe2','#f2a4f3','#eee'];
@@ -105,10 +101,19 @@ function finish(win){
 function invalidate(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
 function setPan(x,y){panX=Math.max(0,Math.min(maxX(),x));panY=Math.max(0,Math.min(maxY(),y));invalidate()}
 function resize(){
- const wasFit=w>0&&h>0&&Math.abs(cellSize-fitSize())<.05;const rect=board.getBoundingClientRect();w=rect.width;h=rect.height;dpr=Math.min(devicePixelRatio||1,2);board.width=Math.round(w*dpr);board.height=Math.round(h*dpr);if(wasFit||cellSize<fitSize())zoomTo(fitSize());else setPan(panX,panY)
+ const rect=board.getBoundingClientRect(),nw=rect.width,nh=rect.height,ndpr=Math.min(devicePixelRatio||1,2);
+ if(!nw||!nh)return;
+ const pw=Math.round(nw*ndpr),ph=Math.round(nh*ndpr);
+ if(Math.abs(nw-w)<.25&&Math.abs(nh-h)<.25&&ndpr===dpr&&board.width===pw&&board.height===ph)return;
+ const wasFit=w>0&&h>0&&Math.abs(cellSize-fitSize())<.05;
+ w=nw;h=nh;dpr=ndpr;
+ if(board.width!==pw)board.width=pw;if(board.height!==ph)board.height=ph;
+ if(wasFit||cellSize<fitSize())zoomTo(fitSize());else setPan(panX,panY);
+ // Render in the same resize callback, rather than leaving a cleared buffer for a frame.
+ if(mines){if(frame)cancelAnimationFrame(frame);frame=0;draw()}
 }
 function draw(){
- if(!w||!h)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#050b09';ctx.fillRect(0,0,w,h);
+ if(!w||!h)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#050b09';ctx.fillRect(offsetX(),offsetY(),Math.min(w,cols*cellSize),Math.min(h,rows*cellSize));
  const c0=Math.max(0,Math.floor(panX/cellSize)),c1=Math.min(cols,Math.ceil((panX+w)/cellSize)),r0=Math.max(0,Math.floor(panY/cellSize)),r1=Math.min(rows,Math.ceil((panY+h)/cellSize));
  const gap=cellSize<8?.6:cellSize<18?1:2,s=cellSize-gap,ox=offsetX(),oy=offsetY();
  ctx.font='800 '+Math.max(8,Math.min(28,cellSize*.53))+'px ui-monospace,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -123,8 +128,7 @@ function draw(){
   if(label){ctx.fillStyle=color;if(cellSize>=12)ctx.fillText(label,x+cellSize/2,y+cellSize/2+1);else ctx.fillRect(x+cellSize*.27,y+cellSize*.27,cellSize*.46,cellSize*.46)}
   if(i===focus){ctx.strokeStyle='#b8f4ca';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,Math.max(0,s-2),Math.max(0,s-2))}
  }
- navigator.disabled=maxX()<.01;navigatorY.disabled=maxY()<.01;navigator.value=maxX()?Math.round(panX/maxX()*1000):0;navigatorY.value=maxY()?Math.round(panY/maxY()*1000):0;
- $('position').textContent='第 '+(c0+1)+'–'+c1+' 列';$('positionY').textContent='第 '+(r0+1)+'–'+r1+' 行';
+
 }
 function cellAt(x,y){const rect=board.getBoundingClientRect();const c=Math.floor((panX+x-rect.left-offsetX())/cellSize),r=Math.floor((panY+y-rect.top-offsetY())/cellSize);return r>=0&&r<rows&&c>=0&&c<cols?r*cols+c:null}
 function zoomTo(size,cx,cy,anchor){
@@ -139,8 +143,6 @@ function validSize(r,c){return Number.isInteger(r)&&Number.isInteger(c)&&r>=5&&r
 function setDefaultMines(){const r=Number($('rows').value),c=Number($('cols').value);if(!validSize(r,c))return;$('mineInput').max=r*c-9;$('mineInput').value=Math.round(r*c*.5);$('configHint').textContent='默认 50% 雷 · 最大 '+(r*c-9)+' 颗（首点安全）'}
 $('rows').addEventListener('input',setDefaultMines);$('cols').addEventListener('input',setDefaultMines);
 $('config').addEventListener('submit',e=>{e.preventDefault();const r=Number($('rows').value),c=Number($('cols').value),m=Number($('mineInput').value);if(!validSize(r,c)||!Number.isInteger(m)||m<1||m>r*c-9)return;configure(r,c,m)});
-navigator.addEventListener('input',()=>setPan(maxX()*Number(navigator.value)/1000,panY));
-navigatorY.addEventListener('input',()=>setPan(panX,maxY()*Number(navigatorY.value)/1000));
 board.addEventListener('contextmenu',e=>{e.preventDefault();if(e.pointerType==='touch'||e.pointerType==='pen'||e.sourceCapabilities?.firesTouchEvents)return;const i=cellAt(e.clientX,e.clientY);if(i!==null){if(cellSize<18)tapCell(i);else flag(i)}});
 let pointers=new Map,gesture=null,longTimer=null;
 const clearLong=()=>{clearTimeout(longTimer);longTimer=null};
