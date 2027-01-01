@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10252b">
+<title>星脉 · 边境纪行 | 技术验证</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<svg aria-hidden="true" class="symbol-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="icon-blade" viewBox="0 0 32 32"><path d="m9 23 15-17 4-2-1 6-16 16M7 19l7 7M5 27l4-4-4 4 2 2 4-4" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="icon-rune" viewBox="0 0 32 32"><path d="M7 21 24 5l4 5L12 26 5 28l2-7Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 13 25 14M9 19l6 6M22 8l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="icon-hammer" viewBox="0 0 32 32"><path d="m14 8 5-5 10 10-5 5-4-4-12 14-5-4 13-13Z" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"/><path d="m17 6 10 10" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="icon-staff" viewBox="0 0 32 32"><path d="M6 27 20 13m-4-5 9-5 5 5-5 9-9-1Z" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"/><path d="m20 8 4 4 3-5Z" fill="currentColor"/></symbol>
+<symbol id="icon-burst" viewBox="0 0 32 32"><path d="m16 2 3.2 9.8 10.8.2-8.6 6.2 3.1 10.2-8.5-6.3-8.5 6.3 3.1-10.2L2 12l10.8-.2Z" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="16" cy="16" r="4" fill="currentColor"/></symbol>
+<symbol id="icon-capture" viewBox="0 0 32 32"><path d="m16 3 9 6 3 11-12 9L4 20l3-11Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 9 5 7-5 7-5-7Z" fill="currentColor" opacity=".7"/><path d="M16 3v6m9 0-4 7m7 4-7-4M4 20l7-4M7 9l4 7m5 7v6" stroke="currentColor" stroke-width="1.2"/></symbol>
+<symbol id="icon-potion" viewBox="0 0 32 32"><path d="M12 4h8v9l6 8c3 5-1 8-5 8H11c-4 0-8-3-5-8l6-8Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h16M10 4h12M16 15v8m-4-4h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="icon-mount" viewBox="0 0 32 32"><path d="m10 26 1-8 5-7 5 1 4 7-3 1-4-4-2 6 1 5M16 11l-3-7-4-2m8 8 3-7 4-1M9 11l4 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="14" r="1.1" fill="currentColor"/></symbol>
+<symbol id="icon-summon" viewBox="0 0 32 32"><path d="M5 10 16 3l11 7v12l-11 7-11-7Z" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8v16M9 16h14M11 11l10 10m0-10L11 21" stroke="currentColor" stroke-width="1.4"/><circle cx="16" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="icon-bag" viewBox="0 0 32 32"><path d="M12 9V6a4 4 0 0 1 8 0v3M7 10h18l3 17H4L7 10Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 16h18M12 16v7h8v-7" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="icon-gear" viewBox="0 0 32 32"><path d="m10 5 6 4 6-4 7 7-4 5-3-2v12H10V15l-3 2-4-5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m10 5 6 9 6-9" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="icon-compass" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m21 8-3 10-10 6 4-11Z" fill="currentColor"/></symbol>
+<symbol id="icon-help" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 12a4 4 0 1 1 6 3c-2 1-2 2-2 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="16" cy="23" r="1.5" fill="currentColor"/></symbol>
+<symbol id="icon-dash" viewBox="0 0 32 32"><path d="m12 6 12 10-12 10M3 10l9 6-9 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div id="stage" aria-label="星脉边境纪行游戏画面"></div>
+<div id="labels" aria-hidden="true"></div>
+<div id="fx-text" aria-hidden="true"></div>
+<div class="vignette"></div>
+<div id="hud">
+  <header class="player-hud glass">
+    <div class="portrait"><svg viewBox="0 0 60 60"><defs><linearGradient id="facebg" x2="1" y2="1"><stop stop-color="#3c6571"/><stop offset="1" stop-color="#182f39"/></linearGradient></defs><rect width="60" height="60" rx="12" fill="url(#facebg)"/><path d="M3 60V49l13-13 28-1 13 14v11Z" fill="#7eaea9"/><path d="m17 8 27 1 4 17-6 16-13 5-13-11-4-11Z" fill="#ecc5a2"/><path d="M10 24 11 12 19 3l22 1 8 11-2 17-7-17-12 7-9-6-5 17Z" fill="#273b47"/><path d="M21 29h4m10 0h4" stroke="#34474a" stroke-width="2.5" stroke-linecap="round"/><path d="M22 45 30 53l11-10 12 7-2 10H8l-1-9Z" fill="#315a69"/><path d="m15 43 15 8 12-9" fill="none" stroke="#d8bd83" stroke-width="2"/></svg><span id="level">1</span></div>
+    <div class="player-meta"><div class="player-title"><strong>边境旅者</strong><span>TRAVELLER</span></div><div class="bar health"><i id="hp-bar"></i><b id="hp-text">100 / 100</b></div><div class="bar xp"><i id="xp-bar"></i><b id="xp-text">经验 0%</b></div></div>
+  </header>
+  <div class="world-title"><span class="eyebrow">ASTRAL FRONTIER / 01</span><h1>星脉 · 边境纪行</h1><span id="region">雾语河谷</span></div>
+  <aside class="map-hud glass">
+    <div class="map-head"><svg><use href="#icon-compass"/></svg><span id="map-region">雾语河谷</span><b>N</b></div>
+    <canvas id="minimap" width="180" height="144" aria-label="小地图"></canvas>
+    <div class="map-legend"><span><i class="mint"></i>精灵领地</span><span><i class="blue"></i>人类领地</span></div>
+  </aside>
+  <section class="objectives glass" id="objectives"><div class="section-label"><i></i> 边境调查 <span>探索手记</span></div>
+    <div id="task-list"></div>
+  </section>
+  <div class="system-buttons" aria-label="游戏系统">
+    <button data-panel="bag" title="背包 B"><svg><use href="#icon-bag"/></svg><span>背包</span></button>
+    <button data-panel="gear" title="装备 E"><svg><use href="#icon-gear"/></svg><span>装备</span></button>
+    <button data-panel="creatures" title="召唤 C"><svg><use href="#icon-summon"/></svg><span>灵契</span></button>
+    <button data-panel="mount" title="坐骑 M"><svg><use href="#icon-mount"/></svg><span>坐骑</span></button>
+    <button data-panel="guide" title="帮助 H"><svg><use href="#icon-help"/></svg><span>指南</span></button>
+  </div>
+  <div id="target-ui" class="target-ui glass" hidden><div><span id="target-name">生物</span><small id="target-level"></small></div><div class="bar enemy"><i id="target-hp"></i><b id="target-hp-text"></b></div><p id="target-hint">点击选择目标</p></div>
+  <div id="notice"></div>
+  <div class="joystick" id="joystick" aria-label="移动摇杆"><div class="joy-ring"><i></i></div><div id="joy-knob"></div><small>MOVE</small></div>
+  <div class="actionbar" aria-label="战斗操作">
+    <button id="switch-weapon" class="ability weapon" data-act="weapon" aria-label="切换兵器"><svg><use id="weapon-icon" href="#icon-blade"/></svg><span id="weapon-text">近战</span><kbd>Q</kbd></button>
+    <button class="ability ranged" data-act="attack" aria-label="普通攻击"><svg><use href="#icon-blade"/></svg><span>攻击</span><kbd>空格</kbd><i class="cool"></i></button>
+    <button class="ability skill" data-act="skill" aria-label="星脉技"><svg><use href="#icon-burst"/></svg><span>星脉技</span><kbd>R</kbd><i class="cool"></i></button>
+    <button class="ability capture" data-act="capture" aria-label="捕捉"><svg><use href="#icon-capture"/></svg><span>捕捉</span><kbd>F</kbd><em id="crystal-num">6</em></button>
+    <button class="ability potion" data-act="potion" aria-label="药剂"><svg><use href="#icon-potion"/></svg><span>回元丹</span><kbd>1</kbd><em id="potion-num">5</em></button>
+    <button class="ability dash" data-act="dash" aria-label="闪避"><svg><use href="#icon-dash"/></svg><span>闪避</span><kbd>Shift</kbd><i class="cool"></i></button>
+  </div>
+  <div class="bottom-hint">WASD / 方向键移动 · 点击地面或小地图寻路 · 点击生物选中 · Q 切换武器</div>
+</div>
+<div id="panel-backdrop" class="panel-backdrop" hidden>
+  <section class="panel glass" role="dialog" aria-modal="true" aria-labelledby="panel-title"><header><div><small>ASTRAL FRONTIER</small><h2 id="panel-title">背包</h2></div><button id="close-panel" aria-label="关闭">×</button></header><div id="panel-body"></div></section>
+</div>
+<div id="loading"><div class="load-symbol"><svg><use href="#icon-summon"/></svg></div><div class="eyebrow">ASTRAL FRONTIER</div><h2>星脉 · 边境纪行</h2><p id="load-msg">正在构建雾语河谷…</p><i></i></div>
+<div id="error-screen" hidden><h2>无法加载 3D 场景</h2><p>本次技术验证需要 WebGL 2。请尝试 Safari / Chrome 最新版本，或换一个支持硬件加速的设备。</p><button onclick="location.reload()">重试</button></div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
