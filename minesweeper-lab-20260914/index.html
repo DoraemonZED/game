@@ -35,11 +35,11 @@ button{border:0;cursor:pointer;font:inherit}
 </head>
 <body>
 <main>
-<header><div><h1>扫雷<span>实验室</span></h1><p><span id="boardInfo">10 × 10 · 50 MINES</span></p></div><button id="reset" type="button">重新开始</button></header>
-<form id="config" class="config" aria-label="棋盘尺寸"><label>行 <input id="rows" type="number" min="5" max="50" step="1" required inputmode="numeric" value="10"></label><span aria-hidden="true">×</span><label>列 <input id="cols" type="number" min="5" max="50" step="1" required inputmode="numeric" value="10"></label><label>雷 <input id="mineInput" type="number" min="1" max="91" step="1" required inputmode="numeric" value="50"></label><button type="submit">新棋盘</button><small id="configHint">行列 5–50 · 默认 50% 雷 · 最大 91 颗</small></form>
+<header><div><h1>扫雷<span>实验室</span></h1><p><span id="boardInfo">10 × 10 · 30 MINES</span></p></div><button id="reset" type="button">重新开始</button></header>
+<form id="config" class="config" aria-label="棋盘尺寸"><label>行 <input id="rows" type="number" min="5" max="50" step="1" required inputmode="numeric" value="10"></label><span aria-hidden="true">×</span><label>列 <input id="cols" type="number" min="5" max="50" step="1" required inputmode="numeric" value="10"></label><label>雷 <input id="mineInput" type="number" min="1" max="91" step="1" required inputmode="numeric" value="30"></label><button type="submit">新棋盘</button><small id="configHint">行列 5–50 · 默认 30% 雷 · 最大 91 颗</small></form>
 <section class="status">
-<div><small>剩余雷数</small><strong id="left">50</strong></div>
-<div><small>已翻开</small><strong id="progress">0 / 50</strong></div>
+<div><small>剩余雷数</small><strong id="left">30</strong></div>
+<div><small>已翻开</small><strong id="progress">0 / 70</strong></div>
 <div><small>用时</small><strong><span id="time">0</span>s</strong></div>
 <div><small>状态</small><strong id="state" aria-live="polite">待命</strong></div>
 </section>
@@ -51,13 +51,13 @@ button{border:0;cursor:pointer;font:inherit}
 <p class="help">点击翻开 · 右键或长按插旗 · 双指缩放 · 单指拖动地图<br>小格子轻点先放大 · 全图按钮返回整个棋盘</p>
 </main>
 <script>
-let rows=10,cols=10,total=100,mineCount=50;
+let rows=10,cols=10,total=100,mineCount=30;
 const $=id=>document.getElementById(id),board=$('board'),viewport=$('viewport'),ctx=board.getContext('2d'),left=$('left'),time=$('time'),state=$('state'),progress=$('progress');
 let mines,opened,flags,counts,adjacent;
 let openedCount=0,flagCount=0,started=false,ended=false,won=false,hit=-1,timer,startTime,flagMode=false,cellSize=32,panX=0,panY=0,w=0,h=0,dpr=1,focus=-1,frame=0;
 const numberColors=['','#75c9ff','#a9efbd','#ff9e88','#c8a5ff','#fbd87a','#7debe2','#f2a4f3','#eee'];
 const around=i=>{const r=Math.floor(i/cols),c=i%cols,a=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const nr=r+y,nc=c+x;if((x||y)&&nr>=0&&nr<rows&&nc>=0&&nc<cols)a.push(nr*cols+nc)}return a};
-function configure(r,c,m=Math.round(r*c*.5)){
+function configure(r,c,m=Math.round(r*c*.3)){
  rows=r;cols=c;total=rows*cols;mineCount=m;
  mines=new Uint8Array(total);opened=new Uint8Array(total);flags=new Uint8Array(total);counts=new Uint8Array(total);adjacent=Array.from({length:total},(_,i)=>around(i));
  $('boardInfo').textContent=rows+' × '+cols+' · '+mineCount+' MINES';$('rows').value=rows;$('cols').value=cols;$('mineInput').max=total-9;$('mineInput').value=mineCount;
@@ -140,7 +140,7 @@ function zoomTo(size,cx,cy,anchor){
 $('minus').onclick=()=>zoomTo(cellSize/1.2);$('plus').onclick=()=>zoomTo(cellSize*1.2);$('zoomReset').onclick=()=>zoomTo(fitSize());
 $('flagMode').onclick=()=>setFlagMode(!flagMode);$('reset').onclick=reset;
 function validSize(r,c){return Number.isInteger(r)&&Number.isInteger(c)&&r>=5&&r<=50&&c>=5&&c<=50}
-function setDefaultMines(){const r=Number($('rows').value),c=Number($('cols').value);if(!validSize(r,c))return;$('mineInput').max=r*c-9;$('mineInput').value=Math.round(r*c*.5);$('configHint').textContent='默认 50% 雷 · 最大 '+(r*c-9)+' 颗（首点安全）'}
+function setDefaultMines(){const r=Number($('rows').value),c=Number($('cols').value);if(!validSize(r,c))return;$('mineInput').max=r*c-9;$('mineInput').value=Math.round(r*c*.3);$('configHint').textContent='默认 30% 雷 · 最大 '+(r*c-9)+' 颗（首点安全）'}
 $('rows').addEventListener('input',setDefaultMines);$('cols').addEventListener('input',setDefaultMines);
 $('config').addEventListener('submit',e=>{e.preventDefault();const r=Number($('rows').value),c=Number($('cols').value),m=Number($('mineInput').value);if(!validSize(r,c)||!Number.isInteger(m)||m<1||m>r*c-9)return;configure(r,c,m)});
 board.addEventListener('contextmenu',e=>{e.preventDefault();if(e.pointerType==='touch'||e.pointerType==='pen'||e.sourceCapabilities?.firesTouchEvents)return;const i=cellAt(e.clientX,e.clientY);if(i!==null){if(cellSize<18)tapCell(i);else flag(i)}});
