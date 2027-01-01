@@ -7,12 +7,38 @@
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#08110e;color:#e3f4e9;--mint:#a9efbd;--muted:#87a69a;--line:#81c9a32b;--panel:#0c1915}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 12% 0%,#1a4032,transparent 54%),linear-gradient(150deg,#08110e,#111e19)}
-main{width:min(100%,720px);padding:22px;background:#0d1915ee;border:1px solid var(--line);border-radius:21px;box-shadow:0 24px 70px #0007}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h1{font-size:clamp(22px,4.4vw,34px);letter-spacing:-.04em;margin:0}h1 span{color:var(--mint)}.eyebrow{font:10px ui-monospace,monospace;color:var(--muted);letter-spacing:.14em;margin:3px 0 0}
+main{width:min(100%,1080px);padding:22px;background:#0d1915ee;border:1px solid var(--line);border-radius:21px;box-shadow:0 24px 70px #0007}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h1{font-size:clamp(22px,4.4vw,34px);letter-spacing:-.04em;margin:0}h1 span{color:var(--mint)}.eyebrow{font:10px ui-monospace,monospace;color:var(--muted);letter-spacing:.14em;margin:3px 0 0}
 button{appearance:none;border:1px solid var(--line);background:#182d25;color:#dfefe5;font:700 13px system-ui,sans-serif;border-radius:9px;cursor:pointer;min-height:40px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:2px solid #cedf9e;outline-offset:3px}button:active{background:#335746;transform:translateY(1px)}.actions{display:flex;gap:6px;flex-shrink:0}.actions button{padding:7px 12px}.primary{background:var(--mint);color:#10251a;border-color:transparent}.primary:active{background:#7fd29f}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,240px);gap:14px;align-items:start}.board-wrap{position:relative;justify-self:center;width:min(100%,calc((100dvh - 168px)/2),300px);min-width:150px;aspect-ratio:1/2;border:1px solid #6ea98d68;background:#040b08;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #0006;touch-action:none}.board-wrap canvas{width:100%;height:100%;display:block}.overlay{position:absolute;inset:0;background:#07130ee9;display:grid;place-content:center;text-align:center;padding:16px;gap:8px}.overlay[hidden]{display:none}.overlay b{font-size:24px}.overlay span{font-size:12px;color:#a7c6b6}.overlay button{margin-top:10px}.side{display:grid;gap:9px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tile,.preview{background:#ffffff04;border:1px solid #a9efbd17;border-radius:10px;padding:9px 11px;min-width:0}.tile small,.preview small{display:block;font-size:10px;color:var(--muted);letter-spacing:.06em;margin-bottom:3px}.tile strong{font:700 19px ui-monospace,monospace;color:var(--mint)}.previews{display:grid;grid-template-columns:1fr 1fr;gap:6px}.preview canvas{display:block;width:100%;max-width:100px;height:44px;margin:auto}.preview small{display:flex;justify-content:space-between}.preview small span{font-size:9px}.control-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}.control-grid button{min-height:44px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;touch-action:none}.control-grid b{font:700 20px system-ui,sans-serif;line-height:1.1}.control-grid small{font-size:10px;color:#a3bbaf}.control-grid button[data-act=hard]{color:var(--mint);background:#17382b}.control-grid button[data-act=hold]{color:#e8d49d}.control-grid button:disabled{opacity:.5}.help{font-size:11px;line-height:1.55;color:var(--muted);margin:2px 0 0}.help strong{font-weight:600;color:#cde8d8}.status-line{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);padding:0 2px}.status-line span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#a9efbd;margin-right:5px}.status-line span[data-mode=paused]::before{background:#e8d49d}.status-line span[data-mode=over]::before{background:#f3a396}
-@media(max-width:600px) and (orientation:portrait){main{padding:12px;border-radius:15px;max-width:390px}header{margin-bottom:9px}.actions button{padding:5px 10px;min-height:36px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 94px;gap:9px}.board-wrap{width:min(100%,calc((100dvh - 210px)/2),260px);min-width:115px}.side{display:contents}.stats{grid-column:2;grid-row:1;align-self:start;grid-template-columns:1fr;gap:5px}.tile{padding:5px 7px}.tile strong{font-size:17px}.tile small{margin:0}.previews{grid-column:2;grid-row:1;align-self:end;grid-template-columns:1fr;gap:5px}.preview{padding:5px 7px}.preview canvas{height:38px}.preview small{margin:0}.control-grid{grid-column:1/-1;grid-template-columns:repeat(3,1fr);gap:6px}.control-grid button{min-height:48px}.status-line,.help{grid-column:1/-1}.status-line{order:3}.help{font-size:10px;order:4}}
-@media(max-height:510px) and (orientation:landscape){body{display:flex;justify-content:center;align-items:flex-start}main{padding:9px 13px;width:min(100%,690px);border-radius:13px}header{margin-bottom:7px}h1{font-size:20px}.eyebrow{display:none}.actions button{min-height:32px;padding:4px 12px}.layout{grid-template-columns:minmax(110px,1fr) minmax(190px,1.3fr);gap:10px}.board-wrap{width:min(100%,calc((100dvh - 82px)/2),200px);min-width:112px}.side{gap:4px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.tile{padding:4px 6px}.tile small{font-size:9px;margin:0}.tile strong{font-size:14px}.previews{gap:4px}.preview{padding:4px 7px}.preview canvas{height:30px}.preview small{margin:0}.control-grid{gap:4px}.control-grid button{min-height:39px}.control-grid b{font-size:17px}.control-grid small{font-size:9px}.help{font-size:10px}.status-line{font-size:10px}}
-@media(max-width:350px) and (orientation:portrait){.layout{grid-template-columns:minmax(0,1fr) 80px}.board-wrap{min-width:105px}.preview canvas{height:24px}.tile{padding:3px 6px}.tile strong{font-size:14px}.control-grid button{min-height:40px}}
+/* 掌机布局：两组操作键互不干扰，棋盘始终处于中央。 */
+.layout{display:grid;grid-template-columns:minmax(145px,1fr) minmax(140px,300px) minmax(145px,1fr);grid-template-rows:auto 1fr auto auto;grid-template-areas:"stats board previews" "left board right" "status status status" "help help help";gap:14px;align-items:start}
+.board-wrap{grid-area:board;position:relative;justify-self:center;width:min(100%,calc((100dvh - 215px)/2),300px);min-width:105px;aspect-ratio:1/2;border:1px solid #6ea98d68;background:#040b08;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #0006;touch-action:none}.board-wrap canvas{width:100%;height:100%;display:block}
+.overlay{position:absolute;inset:0;background:#07130ee9;display:grid;place-content:center;text-align:center;padding:16px;gap:8px}.overlay[hidden]{display:none}.overlay b{font-size:24px}.overlay span{font-size:12px;color:#a7c6b6}.overlay button{margin-top:10px}
+.side{display:contents}.stats{grid-area:stats;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tile,.preview{background:#ffffff04;border:1px solid #a9efbd17;border-radius:10px;padding:9px 11px;min-width:0}.tile small,.preview small{display:block;font-size:10px;color:var(--muted);letter-spacing:.06em;margin-bottom:3px}.tile strong{font:700 19px ui-monospace,monospace;color:var(--mint)}.previews{grid-area:previews;display:grid;grid-template-columns:1fr 1fr;gap:6px}.preview canvas{display:block;width:100%;max-width:100px;height:44px;margin:auto}.preview small{display:flex;justify-content:space-between}.preview small span{font-size:9px}
+.grip{align-self:end;display:flex;flex-direction:column;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none}.grip-left{grid-area:left;align-items:flex-start}.grip-right{grid-area:right;align-items:flex-end}.grip-label{font:10px ui-monospace,monospace;letter-spacing:.11em;color:var(--muted);padding-inline:4px}.pad,.face-buttons{width:clamp(145px,19vw,196px);height:clamp(145px,19vw,196px);position:relative;touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;isolation:isolate}.pad::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#98c6a812,#203d2b0d 62%,transparent 65%);border:1px solid #87c4a21f;border-radius:50%;z-index:-1}
+.grip button{touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;gap:2px;box-shadow:inset 0 1px #b7e9cd20,0 3px 0 #020a07;color:#e3f4e9;font-weight:800}
+.grip button:active,.grip button.pressed{background:#375643;transform:translateY(2px);box-shadow:inset 0 1px 4px #0008}
+.grip button b{font:700 clamp(20px,3.2vw,27px)/1 system-ui,sans-serif}.grip button small{font-size:10px;color:#b8cfc2;font-weight:500;white-space:nowrap}
+.pad button{background:linear-gradient(155deg,#273e34,#14271f);border-radius:7px;border-color:#5d8c714b}.pad [data-act=left]{grid-area:2/1}.pad [data-act=right]{grid-area:2/3}.pad [data-act=down]{grid-area:3/2}.pad [data-act=rotate]{grid-area:1/2}.pad-center{grid-area:2/2;background:#1c3329;border:1px solid #365746;border-radius:6px;display:grid;place-items:center}.pad-center::after{content:"";width:26%;aspect-ratio:1;border-radius:50%;background:#091a12;box-shadow:inset 0 1px 3px #000a}
+.face-buttons button{position:absolute;border-radius:50%;aspect-ratio:1;width:44%;border:1px solid #7ec4a365;background:linear-gradient(155deg,#315945,#1b3c2d)}.face-buttons [data-act=rotate]{right:1%;top:18%;color:#dbf5e4}.face-buttons [data-act=hard]{left:7%;bottom:9%;background:linear-gradient(155deg,#a9efbd,#74b88e);border-color:#b5ebc8;color:#10291b}.face-buttons [data-act=hard]:active,.face-buttons [data-act=hard].pressed{background:#79b98f;color:#10291b}.face-buttons [data-act=hard] small{color:#173d28;font-weight:700}.face-buttons [data-act=hold]{right:49%;top:1%;width:auto;aspect-ratio:auto;min-height:40px;min-width:49px;padding:4px 8px;border-radius:18px;background:#222e24;border-color:#a9b77b50;color:#e8d49d;gap:2px}.face-buttons [data-act=hold] b{font-size:14px}.face-buttons [data-act=hold] small{font-size:9px;color:#e8d49d}.face-buttons button:disabled{opacity:.45}
+.help{grid-area:help;font-size:11px;line-height:1.55;color:var(--muted);margin:0}.help strong{font-weight:600;color:#cde8d8}.status-line{grid-area:status;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);padding:0 2px}.status-line span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#a9efbd;margin-right:5px}.status-line span[data-mode=paused]::before{background:#e8d49d}.status-line span[data-mode=over]::before{background:#f3a396}
+@media(max-width:600px) and (orientation:portrait){
+ main{padding:12px;border-radius:15px;max-width:440px}header{margin-bottom:9px}.actions button{padding:5px 10px;min-height:36px}
+ .layout{grid-template-columns:minmax(0,1fr) minmax(76px,.41fr);grid-template-rows:auto 1fr auto auto auto;grid-template-areas:"board stats" "board previews" "left right" "status status" "help help";gap:8px}
+ .board-wrap{width:min(100%,calc((100dvh - 286px)/2),260px)}
+ .stats{grid-template-columns:1fr;gap:5px}.tile{padding:5px 7px}.tile strong{font-size:17px}.tile small{margin:0}.previews{align-self:end;grid-template-columns:1fr;gap:5px}.preview{padding:5px 7px}.preview canvas{height:36px}.preview small{margin:0}
+ .grip{grid-row:3;gap:4px;align-self:start}.grip-left{grid-column:1;justify-self:start}.grip-right{grid-column:1/-1;justify-self:end}.pad,.face-buttons{width:clamp(134px,41vw,167px);height:clamp(134px,41vw,167px)}
+ .grip-label{font-size:9px}.help{font-size:10px}.status-line{font-size:10px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ body{display:flex;justify-content:center;align-items:flex-start;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}main{padding:7px 13px;width:min(100%,960px);border-radius:13px}header{margin-bottom:6px}h1{font-size:20px}.eyebrow{display:none}.actions button{min-height:32px;padding:4px 12px}
+ .layout{grid-template-columns:minmax(135px,1fr) minmax(100px,200px) minmax(135px,1fr);gap:6px}.board-wrap{width:min(100%,calc((100dvh - 142px)/2),200px);min-width:105px}
+ .stats{gap:4px}.tile{padding:4px 6px}.tile small{font-size:9px;margin:0}.tile strong{font-size:14px}.previews{gap:4px}.preview{padding:4px 7px}.preview canvas{height:30px}.preview small{margin:0}
+ .grip{gap:3px}.pad,.face-buttons{width:clamp(133px,20vw,164px);height:clamp(133px,20vw,164px)}.grip button b{font-size:20px}.grip button small{font-size:9px}.help{font-size:10px}.status-line{font-size:10px}
+}
+@media(max-width:350px) and (orientation:portrait){
+ .layout{grid-template-columns:minmax(0,1fr) 74px}.preview canvas{height:27px}.tile{padding:3px 6px}.tile strong{font-size:14px}.pad,.face-buttons{width:124px;height:124px}.grip button small{font-size:9px}.face-buttons [data-act=hold]{min-height:35px}.grip-label{letter-spacing:0}
+}
 </style>
 </head>
 <body>
@@ -23,16 +49,26 @@ button{appearance:none;border:1px solid var(--line);background:#182d25;color:#df
 <div class="side">
 <section class="stats" aria-label="游戏数据"><div class="tile"><small>分数</small><strong id="score">0</strong></div><div class="tile"><small>最高分</small><strong id="best">0</strong></div><div class="tile"><small>消除行数</small><strong id="lines">0</strong></div><div class="tile"><small>等级</small><strong id="level">1</strong></div></section>
 <section class="previews"><div class="preview"><small>下一块</small><canvas width="120" height="56" id="next" aria-label="下一块预览"></canvas></div><div class="preview"><small>暂存 <span>C</span></small><canvas width="120" height="56" id="hold" aria-label="暂存块预览"></canvas></div></section>
-<div class="control-grid" aria-label="触摸游戏操作">
-<button data-act="left" aria-label="左移"><b>←</b><small>左移</small></button>
-<button data-act="rotate" aria-label="旋转"><b>↻</b><small>旋转</small></button>
-<button data-act="right" aria-label="右移"><b>→</b><small>右移</small></button>
-<button data-act="down" aria-label="软降"><b>↓</b><small>软降</small></button>
-<button data-act="hard" aria-label="直接落底"><b>⇊</b><small>硬降</small></button>
-<button data-act="hold" aria-label="暂存"><b>◇</b><small>暂存</small></button>
+<div class="grip grip-left" aria-label="左手方向键">
+ <span class="grip-label">D-PAD · 方向</span>
+ <div class="pad">
+  <button data-act="rotate" aria-label="旋转（方向键快捷）"><b>↻</b><small>旋转</small></button>
+  <button data-act="left" aria-label="左移"><b>←</b></button>
+  <span class="pad-center" aria-hidden="true"></span>
+  <button data-act="right" aria-label="右移"><b>→</b></button>
+  <button data-act="down" aria-label="软降"><b>↓</b><small>软降</small></button>
+ </div>
+</div>
+<div class="grip grip-right" aria-label="右手动作键">
+ <span class="grip-label">ACTION · 动作</span>
+ <div class="face-buttons">
+  <button data-act="hold" aria-label="暂存"><b>◇</b><small>暂存</small></button>
+  <button data-act="rotate" aria-label="旋转"><b>↻</b><small>旋转</small></button>
+  <button data-act="hard" aria-label="直接落底"><b>⇊</b><small>硬降</small></button>
+ </div>
 </div>
 <div class="status-line"><span id="state" data-mode="running">进行中</span><span>每消 10 行提速</span></div>
-<p class="help"><strong>键盘：</strong>方向键 / WASD 移动、旋转 · 空格硬降 · C 暂存 · P 暂停。触屏可长按左右与软降。</p>
+<p class="help"><strong>键盘：</strong>方向键 / WASD 移动、旋转 · 空格硬降 · C 暂存 · P 暂停。左手方向、右手旋转与硬降。左右和软降可长按，也可同时操作。</p>
 </div></div>
 </main>
 <script>
@@ -79,11 +115,11 @@ if(!game.valid(game.piece.x,game.piece.y+1)){game.lockTime+=dt;if(game.lockTime>
 const keys={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowDown:'down',s:'down',ArrowUp:'rotate',w:'rotate',' ':'hard',c:'hold'};
 const repeatable=new Set(['left','right','down']);const repeats=new Map();
 function stopRepeat(id){const t=repeats.get(id);if(t){clearTimeout(t.delay);clearInterval(t.interval);repeats.delete(id)}}
-function stopRepeats(){for(const id of repeats.keys())stopRepeat(id)}
+function stopRepeats(){for(const id of repeats.keys())stopRepeat(id);document.querySelectorAll(".grip button.pressed").forEach(b=>b.classList.remove("pressed"))}
 function startRepeat(id,action){if(repeats.has(id))return;act(action);if(!repeatable.has(action))return;const timer={};timer.delay=setTimeout(()=>{act(action);timer.interval=setInterval(()=>act(action),action==='down'?52:95)},165);repeats.set(id,timer)}
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target instanceof HTMLButtonElement&&[' ','Enter'].includes(e.key))return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(key==='p'||key==='Escape'){e.preventDefault();if(!e.repeat)toggle();return}if(!keys[key])return;e.preventDefault();if(!e.repeat)startRepeat('k:'+key,keys[key])});
 document.addEventListener('keyup',e=>stopRepeat('k:'+(e.key.length===1?e.key.toLowerCase():e.key)));
-document.querySelectorAll('[data-act]').forEach(b=>{b.addEventListener('pointerdown',e=>{if(e.button!==0||b.disabled)return;e.preventDefault();b.setPointerCapture(e.pointerId);startRepeat('p:'+e.pointerId,b.dataset.act)});for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,e=>stopRepeat('p:'+e.pointerId));b.addEventListener('click',e=>{if(e.detail===0)act(b.dataset.act)});b.addEventListener('contextmenu',e=>e.preventDefault())});
+document.querySelectorAll('[data-act]').forEach(b=>{b.addEventListener('pointerdown',e=>{if(e.button!==0||b.disabled)return;e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('pressed');startRepeat('p:'+e.pointerId,b.dataset.act)});for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,e=>{b.classList.remove('pressed');stopRepeat('p:'+e.pointerId)});b.addEventListener('click',e=>{if(e.detail===0)act(b.dataset.act)});b.addEventListener('contextmenu',e=>e.preventDefault())});
 $('pause').onclick=toggle;$('reset').onclick=reset;$('overlay-action').onclick=()=>game.mode==='over'?reset():toggle();
 function suspend(){stopRepeats();if(game.mode==='running'){game.mode='paused';render()}}
 window.addEventListener('blur',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});

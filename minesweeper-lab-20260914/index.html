@@ -1,52 +1,175 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>扫雷实验室</title>
-  <style>
-    :root { color-scheme: dark; font-family: Inter,system-ui,sans-serif; background:#08110f; color:#e8f5ec; }
-    * { box-sizing:border-box; }
-    body { min-height:100vh; margin:0; display:grid; place-items:center; background:radial-gradient(circle at 20% 10%,#21493d 0,transparent 35%),linear-gradient(145deg,#07100e,#101b17); }
-    main { width:min(94vw,620px); padding:26px; border:1px solid #83d7a62f; border-radius:24px; background:#0d1915dd; box-shadow:0 30px 80px #0008; backdrop-filter:blur(14px); }
-    header { display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:22px; }
-    h1 { margin:0; font-size:clamp(25px,6vw,42px); letter-spacing:-.05em; }
-    h1 span { color:#a9efbd; }
-    header p { margin:6px 0 0; color:#769387; font:11px ui-monospace,monospace; letter-spacing:.12em; }
-    button { border:0; cursor:pointer; }
-    #reset { padding:11px 15px; border-radius:12px; color:#092015; background:#a9efbd; font-weight:800; }
-    .status { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
-    .status div { padding:12px 14px; border:1px solid #ffffff10; border-radius:13px; background:#ffffff05; }
-    .status small { display:block; margin-bottom:4px; color:#648075; font:9px ui-monospace,monospace; letter-spacing:.1em; }
-    .status strong { font:800 18px ui-monospace,monospace; }
-    #board { display:grid; grid-template-columns:repeat(9,1fr); gap:4px; padding:8px; border:1px solid #ffffff0d; border-radius:16px; background:#050b09; touch-action:manipulation; }
-    .cell { aspect-ratio:1; display:grid; place-items:center; min-width:0; border:1px solid #94cda220; border-radius:8px; color:#dff9e7; background:linear-gradient(145deg,#183229,#10241d); font:900 clamp(11px,3.4vw,18px) ui-monospace,monospace; box-shadow:inset 0 1px #ffffff10; }
-    .cell:hover { background:#204436; }
-    .cell.open { border-color:transparent; background:#0a1511; box-shadow:none; }
-    .cell.flag { color:#ffd67a; }
-    .cell.mine { color:#ff7d7d; background:#391d1d; }
-    .n1 { color:#75c9ff; } .n2 { color:#a9efbd; } .n3 { color:#ff9e88; } .n4 { color:#c8a5ff; }
-    .help { margin:15px 2px 0; color:#70877e; font-size:11px; line-height:1.7; text-align:center; }
-    @media (max-width:480px) { main { padding:16px; border-radius:18px; } .status div { padding:10px; } .cell { border-radius:5px; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>扫雷实验室</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#08110f;color:#e8f5ec}
+*{box-sizing:border-box}
+body{min-height:100dvh;margin:0;display:grid;place-items:center;padding:12px;background:radial-gradient(circle at 20% 10%,#21493d 0,transparent 42%),linear-gradient(145deg,#07100e,#101b17)}
+main{width:min(100%,1350px);min-width:0;padding:24px;border:1px solid #83d7a62f;border-radius:24px;background:#0d1915dd;box-shadow:0 30px 80px #0008}
+header{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{margin:0;font-size:clamp(24px,4vw,40px);letter-spacing:-.05em}
+h1 span{color:#a9efbd}
+header p{margin:6px 0 0;color:#769387;font:11px ui-monospace,monospace;letter-spacing:.12em}
+button{border:0;cursor:pointer;font:inherit}
+#reset{padding:11px 15px;border-radius:11px;color:#092015;background:#a9efbd;font-weight:800;white-space:nowrap}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.status div{min-width:0;padding:10px 13px;border:1px solid #ffffff10;border-radius:11px;background:#ffffff05}
+.status small{display:block;margin-bottom:4px;color:#8da99d;font-size:10px}
+.status strong{font:800 clamp(12px,2vw,19px) ui-monospace,monospace;white-space:nowrap}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.zoom,.flag-mode{display:flex;align-items:center;gap:6px}
+.tools button{min-width:38px;min-height:38px;padding:6px 10px;border:1px solid #83d7a633;border-radius:9px;color:#cee7d7;background:#183229;touch-action:manipulation}
+.tools button[aria-pressed=true]{color:#ffd67a;border-color:#ffd67a;background:#493b1f}
+#zoomValue{min-width:43px;text-align:center;font:12px ui-monospace,monospace;color:#a9c7b7}
+#viewport{position:relative;width:100%;height:clamp(190px,56dvh,650px);overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:1px solid #83d7a632;border-radius:12px;background:#050b09}
+#board{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#board:focus-visible{outline:2px solid #a9efbd;outline-offset:-3px}
+.navigator{display:flex;align-items:center;gap:10px;margin-top:11px}
+.navigator label{font-size:11px;color:#91a89c;white-space:nowrap}.navigator input{flex:1;min-width:0;accent-color:#a9efbd;cursor:pointer}
+#position,#positionY{white-space:nowrap;font:11px ui-monospace,monospace;color:#a1b8ab}
+.help{margin:12px 0 0;color:#91a89c;font-size:12px;line-height:1.65;text-align:center}
+@media(max-width:600px){main{padding:12px;border-radius:16px}body{padding:7px}.status div{padding:8px 5px}.status strong{font-size:13px}header{margin-bottom:12px}.tools button{min-height:40px}.help{font-size:11px}}
+@media(max-height:480px) and (orientation:landscape){body{padding:6px}main{padding:10px}header,.status{margin-bottom:8px}h1{font-size:22px}header p{margin-top:2px}.status div{padding:6px 9px}.tools{margin-bottom:5px}.help{margin-top:5px}.navigator{margin-top:5px}#viewport{height:50dvh}}
+</style>
 </head>
 <body>
-  <main>
-    <header><div><h1>扫雷<span>实验室</span></h1><p>MINESWEEPER / 9 × 9</p></div><button id="reset">重新开始</button></header>
-    <section class="status"><div><small>剩余雷数</small><strong id="left">10</strong></div><div><small>用时</small><strong><span id="time">0</span>s</strong></div><div><small>状态</small><strong id="state">待命</strong></div></section>
-    <div id="board" aria-label="扫雷棋盘"></div>
-    <p class="help">左键翻开 · 右键插旗 · 移动端长按插旗</p>
-  </main>
-  <script>
-    const size=9,mineCount=10,board=document.querySelector('#board'),left=document.querySelector('#left'),time=document.querySelector('#time'),state=document.querySelector('#state');
-    let cells,mines,opened,flags,started,ended,timer,tick,longPress;
-    const around=i=>{const r=Math.floor(i/size),c=i%size,a=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const nr=r+y,nc=c+x;if((x||y)&&nr>=0&&nr<size&&nc>=0&&nc<size)a.push(nr*size+nc)}return a};
-    function reset(){clearInterval(timer);board.innerHTML='';cells=[];mines=new Set;opened=new Set;flags=new Set;started=ended=false;tick=0;time.textContent='0';left.textContent=mineCount;state.textContent='待命';for(let i=0;i<size*size;i++){const b=document.createElement('button');b.className='cell';b.setAttribute('aria-label',`格子 ${i+1}`);b.onclick=()=>open(i);b.oncontextmenu=e=>{e.preventDefault();flag(i)};b.ontouchstart=()=>longPress=setTimeout(()=>flag(i),500);b.ontouchend=()=>clearTimeout(longPress);board.append(b);cells.push(b)}}
-    function seed(safe){while(mines.size<mineCount){const n=Math.floor(Math.random()*size*size);if(n!==safe&&!around(safe).includes(n))mines.add(n)}started=true;state.textContent='进行中';timer=setInterval(()=>time.textContent=++tick,1000)}
-    function open(i){if(ended||flags.has(i)||opened.has(i))return;if(!started)seed(i);opened.add(i);cells[i].classList.add('open');if(mines.has(i)){cells[i].classList.add('mine');cells[i].textContent='✹';finish(false);return}const n=around(i).filter(x=>mines.has(x)).length;if(n){cells[i].textContent=n;cells[i].classList.add('n'+Math.min(n,4))}else around(i).forEach(open);if(opened.size===size*size-mineCount)finish(true)}
-    function flag(i){if(ended||opened.has(i))return;flags.has(i)?flags.delete(i):flags.size<mineCount&&flags.add(i);cells[i].classList.toggle('flag',flags.has(i));cells[i].textContent=flags.has(i)?'⚑':'';left.textContent=mineCount-flags.size}
-    function finish(win){ended=true;clearInterval(timer);state.textContent=win?'胜利':'触雷';mines.forEach(i=>{if(!flags.has(i)){cells[i].textContent='✹';cells[i].classList.add('mine')}})}
-    document.querySelector('#reset').onclick=reset;reset();
-  </script>
+<main>
+<header><div><h1>扫雷<span>实验室</span></h1><p>MARATHON / 100 × 100 · 2000 MINES</p></div><button id="reset" type="button">重新开始</button></header>
+<section class="status">
+<div><small>剩余雷数</small><strong id="left">2000</strong></div>
+<div><small>已翻开</small><strong id="progress">0 / 8000</strong></div>
+<div><small>用时</small><strong><span id="time">0</span>s</strong></div>
+<div><small>状态</small><strong id="state" aria-live="polite">待命</strong></div>
+</section>
+<div class="tools">
+<div class="zoom"><button id="minus" aria-label="缩小">−</button><span id="zoomValue">100%</span><button id="plus" aria-label="放大">＋</button><button id="zoomReset">原始大小</button></div>
+<div class="flag-mode"><button id="flagMode" aria-pressed="false">⚑ 插旗模式</button></div>
+</div>
+<div id="viewport"><canvas id="board" tabindex="0" aria-label="100×100 扫雷棋盘。方向键移动焦点，空格翻开，F 插旗。支持触屏拖动和双指缩放。"></canvas></div>
+<div class="navigator"><label for="navigator">横向</label><input id="navigator" type="range" min="0" max="1000" value="0" aria-label="棋盘横向位置"><span id="position">第 1–10 列</span></div><div class="navigator"><label for="navigatorY">纵向</label><input id="navigatorY" type="range" min="0" max="1000" value="0" aria-label="棋盘纵向位置"><span id="positionY">第 1–10 行</span></div>
+<p class="help">点击翻开 · 右键或长按插旗 · 双指缩放 · 单指拖动地图<br>插旗模式可快速标记 · 横纵滑杆可快速定位</p>
+</main>
+<script>
+const rows=100,cols=100,total=rows*cols,mineCount=2000;
+const $=id=>document.getElementById(id),board=$('board'),viewport=$('viewport'),ctx=board.getContext('2d'),left=$('left'),time=$('time'),state=$('state'),progress=$('progress'),navigator=$('navigator'),navigatorY=$('navigatorY');
+const mines=new Uint8Array(total),opened=new Uint8Array(total),flags=new Uint8Array(total),counts=new Uint8Array(total);
+let openedCount=0,flagCount=0,started=false,ended=false,won=false,hit=-1,timer,startTime,flagMode=false,cellSize=32,panX=0,panY=0,w=0,h=0,dpr=1,focus=-1,frame=0;
+const numberColors=['','#75c9ff','#a9efbd','#ff9e88','#c8a5ff','#fbd87a','#7debe2','#f2a4f3','#eee'];
+const around=i=>{const r=Math.floor(i/cols),c=i%cols,a=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const nr=r+y,nc=c+x;if((x||y)&&nr>=0&&nr<rows&&nc>=0&&nc<cols)a.push(nr*cols+nc)}return a};
+const adjacent=Array.from({length:total},(_,i)=>around(i));
+const maxX=()=>Math.max(0,cols*cellSize-w),maxY=()=>Math.max(0,rows*cellSize-h);
+function setFlagMode(on){flagMode=on;$('flagMode').setAttribute('aria-pressed',String(on))}
+function reset(){
+ clearInterval(timer);mines.fill(0);opened.fill(0);flags.fill(0);counts.fill(0);openedCount=flagCount=0;started=ended=won=false;hit=-1;focus=-1;panX=panY=0;
+ time.textContent='0';left.textContent=mineCount;progress.textContent='0 / '+(total-mineCount);state.textContent='待命';setFlagMode(false);invalidate()
+}
+function seed(safe){
+ const safeZone=new Set([safe,...adjacent[safe]]);
+ for(let added=0;added<mineCount;){const n=Math.floor(Math.random()*total);if(!mines[n]&&!safeZone.has(n)){mines[n]=1;added++;for(const x of adjacent[n])counts[x]++}}
+ started=true;state.textContent='进行中';startTime=Date.now();timer=setInterval(()=>time.textContent=Math.floor((Date.now()-startTime)/1000),250)
+}
+function open(i){
+ if(ended||flags[i]||opened[i])return;if(!started)seed(i);
+ if(mines[i]){hit=i;finish(false);return}
+ const queue=[i];opened[i]=1;openedCount++;
+ for(let j=0;j<queue.length;j++){const k=queue[j];if(counts[k])continue;
+  for(const x of adjacent[k])if(!opened[x]&&!flags[x]&&!mines[x]){opened[x]=1;openedCount++;queue.push(x)}
+ }
+ progress.textContent=openedCount+' / '+(total-mineCount);
+ if(openedCount===total-mineCount)finish(true);invalidate()
+}
+function flag(i){
+ if(ended||opened[i])return;
+ if(flags[i]){flags[i]=0;flagCount--}else if(flagCount<mineCount){flags[i]=1;flagCount++}
+ left.textContent=mineCount-flagCount;invalidate()
+}
+function activate(i){if(i==null)return;flagMode?flag(i):open(i)}
+function finish(win){
+ ended=true;won=win;clearInterval(timer);state.textContent=win?'胜利':'触雷';
+ if(started)time.textContent=Math.floor((Date.now()-startTime)/1000);
+ if(win)left.textContent='0';invalidate()
+}
+function invalidate(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
+function setPan(x,y){panX=Math.max(0,Math.min(maxX(),x));panY=Math.max(0,Math.min(maxY(),y));invalidate()}
+function resize(){
+ const rect=board.getBoundingClientRect();w=rect.width;h=rect.height;dpr=Math.min(devicePixelRatio||1,2);board.width=Math.round(w*dpr);board.height=Math.round(h*dpr);setPan(panX,panY)
+}
+function draw(){
+ if(!w||!h)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#050b09';ctx.fillRect(0,0,w,h);
+ const c0=Math.max(0,Math.floor(panX/cellSize)),c1=Math.min(cols,Math.ceil((panX+w)/cellSize)),r0=Math.max(0,Math.floor(panY/cellSize)),r1=Math.min(rows,Math.ceil((panY+h)/cellSize));
+ const gap=cellSize<18?1:2,s=cellSize-gap;
+ ctx.font='800 '+Math.max(8,Math.min(28,cellSize*.53))+'px ui-monospace,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++){
+  const i=r*cols+c,x=Math.round(c*cellSize-panX),y=Math.round(r*cellSize-panY),showMine=ended&&mines[i],badFlag=ended&&!won&&flags[i]&&!mines[i];
+  ctx.fillStyle=i===hit?'#872d33':badFlag?'#4f2926':showMine&&!won&&!flags[i]?'#391d1d':opened[i]?'#0b1713':'#1a382d';
+  ctx.fillRect(x+1,y+1,s,s);
+  if(!opened[i]){ctx.strokeStyle=(c+1)%10===0||(r+1)%10===0?'#618875':'#29483b';ctx.lineWidth=1;ctx.strokeRect(x+1.5,y+1.5,Math.max(0,s-1),Math.max(0,s-1))}
+  let label='',color='';
+  if(badFlag){label='×';color='#ff9e88'}else if(flags[i]||showMine&&won){label='⚑';color='#ffd67a'}else if(showMine){label='✹';color='#ff7d7d'}else if(opened[i]&&counts[i]){label=String(counts[i]);color=numberColors[counts[i]]}
+  if(label){ctx.fillStyle=color;ctx.fillText(label,x+cellSize/2,y+cellSize/2+1)}
+  if(i===focus){ctx.strokeStyle='#b8f4ca';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,Math.max(0,s-2),Math.max(0,s-2))}
+ }
+ navigator.value=maxX()?Math.round(panX/maxX()*1000):0;navigatorY.value=maxY()?Math.round(panY/maxY()*1000):0;
+ $('position').textContent='第 '+(c0+1)+'–'+c1+' 列';$('positionY').textContent='第 '+(r0+1)+'–'+r1+' 行';
+}
+function cellAt(x,y){const rect=board.getBoundingClientRect();const c=Math.floor((panX+x-rect.left)/cellSize),r=Math.floor((panY+y-rect.top)/cellSize);return r>=0&&r<rows&&c>=0&&c<cols?r*cols+c:null}
+function zoomTo(size,cx,cy,anchor){
+ const rect=board.getBoundingClientRect(),px=(cx??rect.left+w/2)-rect.left,py=(cy??rect.top+h/2)-rect.top;
+ const x=anchor?.x??(panX+px)/cellSize,y=anchor?.y??(panY+py)/cellSize;
+ cellSize=Math.max(8,Math.min(64,Math.round(size*2)/2));$('zoomValue').textContent=Math.round(cellSize/32*100)+'%';
+ setPan(x*cellSize-px,y*cellSize-py)
+}
+$('minus').onclick=()=>zoomTo(cellSize/1.2);$('plus').onclick=()=>zoomTo(cellSize*1.2);$('zoomReset').onclick=()=>zoomTo(32);
+$('flagMode').onclick=()=>setFlagMode(!flagMode);$('reset').onclick=reset;
+navigator.addEventListener('input',()=>setPan(maxX()*Number(navigator.value)/1000,panY));
+navigatorY.addEventListener('input',()=>setPan(panX,maxY()*Number(navigatorY.value)/1000));
+board.addEventListener('contextmenu',e=>{e.preventDefault();if(e.pointerType==='touch'||e.pointerType==='pen'||e.sourceCapabilities?.firesTouchEvents)return;const i=cellAt(e.clientX,e.clientY);if(i!==null)flag(i)});
+let pointers=new Map,gesture=null,longTimer=null;
+const clearLong=()=>{clearTimeout(longTimer);longTimer=null};
+const pair=()=>{const [a,b]=pointers.values();return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}};
+board.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;e.preventDefault();board.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===1){
+  gesture={kind:'tap',id:e.pointerId,index:cellAt(e.clientX,e.clientY),x:e.clientX,y:e.clientY,scrollX:panX,scrollY:panY};
+  if(e.pointerType!=='mouse'&&gesture.index!==null)longTimer=setTimeout(()=>{if(gesture?.kind==='tap'){flag(gesture.index);gesture.kind='long'}},500)
+ }else if(pointers.size===2){
+  clearLong();const p=pair(),rect=board.getBoundingClientRect();
+  gesture={kind:'pinch',size:cellSize,d:Math.max(1,p.d),anchor:{x:(panX+p.x-rect.left)/cellSize,y:(panY+p.y-rect.top)/cellSize}}
+ }else{clearLong();gesture={kind:'ignore'}}
+});
+board.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(gesture?.kind==='pinch'&&pointers.size===2){const p=pair();zoomTo(gesture.size*p.d/gesture.d,p.x,p.y,gesture.anchor);return}
+ if(!gesture||pointers.size!==1||gesture.id!==e.pointerId)return;
+ const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+ if(gesture.kind==='tap'&&Math.hypot(dx,dy)>7){clearLong();gesture.kind='pan'}
+ if(gesture.kind==='pan')setPan(gesture.scrollX-dx,gesture.scrollY-dy)
+});
+function endPointer(e,cancelled){
+ if(!pointers.has(e.pointerId))return;clearLong();
+ if(!cancelled&&pointers.size===1&&gesture?.kind==='tap'&&gesture.id===e.pointerId)activate(gesture.index);
+ pointers.delete(e.pointerId);if(pointers.size===1){const [id,p]=pointers.entries().next().value;gesture={kind:'pan',id,x:p.x,y:p.y,scrollX:panX,scrollY:panY}}else gesture=null;
+}
+board.addEventListener('pointerup',e=>endPointer(e,false));board.addEventListener('pointercancel',e=>endPointer(e,true));board.addEventListener('lostpointercapture',e=>endPointer(e,true));
+board.addEventListener('wheel',e=>{
+ e.preventDefault();const factor=e.deltaMode===1?20:e.deltaMode===2?h:1;
+ if(e.ctrlKey||e.metaKey)zoomTo(cellSize*Math.exp(-e.deltaY*.004),e.clientX,e.clientY);else if(e.shiftKey&&!e.deltaX)setPan(panX+e.deltaY*factor,panY);else setPan(panX+e.deltaX*factor,panY+e.deltaY*factor)
+},{passive:false});
+board.addEventListener('focus',()=>{if(focus<0)focus=Math.floor(panY/cellSize)*cols+Math.floor(panX/cellSize);invalidate()});
+board.addEventListener('blur',()=>{focus=-1;invalidate()});
+board.addEventListener('keydown',e=>{
+ if(focus<0)focus=0;const r=Math.floor(focus/cols),c=focus%cols;
+ if(e.key==='ArrowUp')focus=Math.max(0,r-1)*cols+c;else if(e.key==='ArrowDown')focus=Math.min(rows-1,r+1)*cols+c;
+ else if(e.key==='ArrowLeft')focus=r*cols+Math.max(0,c-1);else if(e.key==='ArrowRight')focus=r*cols+Math.min(cols-1,c+1);
+ else if(e.key===' '||e.key==='Enter')open(focus);else if(e.key.toLowerCase()==='f')flag(focus);else return;
+ e.preventDefault();const x=(focus%cols)*cellSize,y=Math.floor(focus/cols)*cellSize;
+ setPan(x<panX?x:x+cellSize>panX+w?x+cellSize-w:panX,y<panY?y:y+cellSize>panY+h?y+cellSize-h:panY)
+});
+new ResizeObserver(resize).observe(viewport);
+resize();reset();
+</script>
 </body>
 </html>

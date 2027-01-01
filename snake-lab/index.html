@@ -36,28 +36,31 @@ canvas{display:block;width:100%;height:100%}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 button{font:700 13px system-ui,sans-serif;border:1px solid #7ec19938;border-radius:11px;background:#193a2e;color:#e6f8eb;cursor:pointer;min-height:44px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button:hover{background:#28533f}
+button{-webkit-tap-highlight-color:transparent}
 button:active{background:#32694d}
 button:focus-visible{outline:2px solid #b7f2c4;outline-offset:2px}
 #toggle{background:#a9efbd;color:#092015;border-color:#a9efbd}
 #toggle:hover{background:#c3f8cf}
 .control-panel{padding:12px 9px 10px;border-radius:14px;border:1px solid #82dca71b;background:#06100c77}
+.swipe-note{display:none;margin:0;color:#a9efbd;font-size:11px;text-align:center;padding:7px 0 0}
+@media(pointer:coarse){.swipe-note{display:block}}
 .control-title{font-size:10px;text-align:center;color:#8aa69a;letter-spacing:.08em;margin:0 0 8px}
-.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,44px);gap:5px;margin:auto;max-width:185px;touch-action:none}
-.pad button{font-size:22px;line-height:1;min-height:0;border-radius:9px;touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,44px);gap:5px;margin:auto;max-width:185px;touch-action:manipulation}
+.pad button{font-size:22px;line-height:1;min-height:0;border-radius:9px;touch-action:manipulation}
 .pad button[data-dir="up"]{grid-column:2}
 .pad button[data-dir="left"]{grid-column:1;grid-row:2}
 .pad button[data-dir="down"]{grid-column:2;grid-row:2}
 .pad button[data-dir="right"]{grid-column:3;grid-row:2}
 .help{margin:0;color:#86a095;font-size:11px;line-height:1.6}
 .help kbd{font:600 10px ui-monospace,monospace;color:#b8d8c6}
-@media(min-width:760px) and (min-height:680px){main{width:min(850px,calc(100dvh + 70px))}.field{max-width:550px;margin:auto}}
+@media(min-width:760px) and (min-height:680px){main{width:min(100%,850px,calc(100dvh + 70px))}.field{max-width:550px;margin:auto}}
 @media(max-width:620px) and (orientation:portrait){
 main{padding:14px;border-radius:19px}header{margin-bottom:10px}.layout{display:flex;flex-direction:column;gap:11px}.stage,.sidebar{width:100%}.field{max-width:min(100%,calc(100dvh - 300px));margin:auto}.sidebar{gap:9px}.status{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.metric{padding:8px 7px;border-radius:9px}.metric strong{font-size:16px}.metric:last-child strong{font-size:13px}.legend{margin-top:6px}.control-panel{padding:7px 8px}.control-title{margin-bottom:5px}.pad{max-width:220px;grid-template-rows:repeat(2,44px)}.help{text-align:center}.badge{font-size:10px}
 }
 @media(max-height:550px) and (orientation:landscape){
 body{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 main{width:min(100%,760px);padding:9px 14px;border-radius:16px}header{margin-bottom:7px;align-items:center}h1{font-size:23px}.kicker{font-size:9px;margin-top:3px}
-.layout{grid-template-columns:minmax(0,1fr) minmax(180px,235px);gap:12px;align-items:center}.field{width:min(100%,calc(100dvh - 105px));margin:auto;border-radius:12px}.legend{justify-content:center;margin-top:4px;font-size:10px}.sidebar{gap:7px}.metric{padding:7px 8px;border-radius:8px}.metric small{margin-bottom:2px}.metric strong{font-size:16px}.metric:last-child strong{font-size:13px}
+.layout{grid-template-columns:minmax(0,1fr) minmax(180px,235px);gap:12px;align-items:center}.field{width:min(100%,calc(100dvh - 128px));margin:auto;border-radius:12px}.legend{justify-content:center;margin-top:4px;font-size:10px}.sidebar{gap:7px}.metric{padding:7px 8px;border-radius:8px}.metric small{margin-bottom:2px}.metric strong{font-size:16px}.metric:last-child strong{font-size:13px}
 .control-panel{padding:5px 8px}.control-title{margin-bottom:3px}.pad{grid-template-rows:repeat(2,40px);max-width:190px;gap:4px}.actions button{min-height:38px}.help{font-size:10px;line-height:1.4}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -73,6 +76,7 @@ main{width:min(100%,760px);padding:9px 14px;border-radius:16px}header{margin-bot
 <div class="overlay" id="overlay"><div><span id="overlayTag">READY</span><strong id="overlayTitle">准备就绪</strong><p id="overlayText">吃掉能量晶体，不要撞到边界或自身</p></div></div>
 </div>
 <div class="legend"><span><b>◆</b> 能量晶体 +10</span><span>每吃 4 枚 · 速度升级</span></div>
+<p class="swipe-note">在棋盘上向四个方向滑动，手指不必抬起</p>
 </section>
 <aside class="sidebar">
 <section class="status" aria-label="游戏统计">
@@ -88,7 +92,7 @@ main{width:min(100%,760px);padding:9px 14px;border-radius:16px}header{margin-bot
 <button type="button" data-dir="down" aria-label="下">↓</button>
 <button type="button" data-dir="right" aria-label="右">→</button>
 </div></section>
-<p class="help">键盘 <kbd>↑ ↓ ← →</kbd> / <kbd>WASD</kbd> · <kbd>空格</kbd> 暂停<br>触屏在棋盘上滑动，或点击方向键。</p>
+<p class="help">键盘 <kbd>↑ ↓ ← →</kbd> / <kbd>WASD</kbd> · <kbd>空格</kbd> 暂停<br>触屏直接滑动棋盘 · 方向键备用。</p>
 </aside>
 </div>
 </main>
@@ -112,7 +116,7 @@ function newFood(){
 }
 function update(){
  $("score").textContent=score;$("best").textContent=best;$("level").textContent=String(level()).padStart(2,"0");
- const texts={ready:["待命","开始游戏","READY","准备就绪","吃掉能量晶体，不要撞到边界或自身"],playing:["进行中","暂停"],paused:["已暂停","继续游戏","PAUSED","游戏暂停","点击继续或按空格恢复"],ended:["结束","再来一局","GAME OVER","本局结束","移动前注意方向与边界"],won:["胜利","再来一局","COMPLETE","棋盘满格！","所有晶体已被收集"]};
+ const texts={ready:["待命","开始游戏","READY","准备就绪","滑动棋盘或按方向键开始"],playing:["进行中","暂停"],paused:["已暂停","继续游戏","PAUSED","游戏暂停","点击继续或按空格恢复"],ended:["结束","再来一局","GAME OVER","本局结束","移动前注意方向与边界"],won:["胜利","再来一局","COMPLETE","棋盘满格！","所有晶体已被收集"]};
  const t=texts[mode];$("state").textContent=t[0];$("toggle").textContent=t[1];$("overlay").hidden=mode==="playing";
  if(mode!=="playing"){$("overlayTag").textContent=t[2];$("overlayTitle").textContent=t[3];$("overlayText").textContent=t[4]}
 }
@@ -184,17 +188,34 @@ window.addEventListener("keydown",e=>{
  else if(e.code==="Space"&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)){e.preventDefault();if(!e.repeat)toggle()}
  else if(e.key==="Escape")pause();
 });
+const field=$("field");
 let gesture=null;
-$("field").addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};$("field").setPointerCapture?.(e.pointerId)});
-$("field").addEventListener("pointermove",e=>{
+field.addEventListener("pointerdown",e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ // Approximately half a cell: small screens don't need an exaggerated swipe.
+ const threshold=Math.max(8,Math.min(13,field.clientWidth/N*.55));
+ gesture={id:e.pointerId,x:e.clientX,y:e.clientY,threshold};
+ // Keep tracking continuous turns even when a finger crosses the board boundary.
+ try{field.setPointerCapture(e.pointerId)}catch{}
+});
+function readSwipe(point){
+ const dx=point.clientX-gesture.x,dy=point.clientY-gesture.y;
+ const ax=Math.abs(dx),ay=Math.abs(dy),distance=Math.max(ax,ay);
+ if(distance<gesture.threshold)return;
+ // Wait briefly for a clearer direction on a diagonal movement.
+ if(distance<gesture.threshold*1.8&&Math.min(ax,ay)>distance*.8)return;
+ steer(ax>=ay?(dx>0?"right":"left"):(dy>0?"down":"up"));
+ // Re-anchor while still moving, permitting a second/third swipe in one touch.
+ gesture.x=point.clientX;gesture.y=point.clientY;
+}
+field.addEventListener("pointermove",e=>{
  if(!gesture||gesture.id!==e.pointerId)return;
- const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
- if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;
- steer(Math.abs(dx)>Math.abs(dy)?dx>0?"right":"left":dy>0?"down":"up");
- gesture.x=e.clientX;gesture.y=e.clientY;
+ const samples=e.getCoalescedEvents?.()||[];
+ // Chrome may batch more than one position; Safari can supply only the event.
+ for(const point of samples.length?samples:[e])readSwipe(point);
 });
 function clearGesture(e){if(gesture?.id===e.pointerId)gesture=null}
-for(const event of ["pointerup","pointercancel","lostpointercapture"])$("field").addEventListener(event,clearGesture);
+for(const event of ["pointerup","pointercancel","lostpointercapture"])field.addEventListener(event,clearGesture);
 window.addEventListener("blur",pause);document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
 reset();
 </script>
