@@ -1,62 +1,123 @@
-// The illustration renderer draws raster assets on a real Canvas 2D surface.
-// Orthographic math stays shared with click-to-move and pathfinding, but no 3D meshes are drawn.
+// Original raster sprites; gameplay uses orthographic math, not 3D drawing.
+import {MAP} from './world.js';
+import {createGroundChunks} from './terrain.js';
 const names={
  props:[4,3,['tree','pine','purpleTree','crystal','arch','hut','shrine','rock','lab','tower','tank','aircraft']],
  actors:[4,2,['hero','fen','beetle','wisp','drone','mount','elf','human']],
  extra:[4,2,['blade','hammer','rune','staff','bridge','mech','fern','lantern']]
 };
-const W=94,H=78,S=26,OX=W/2,OZ=H/2;
 const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const image=url=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error('美术资源加载失败: '+url));i.src=url});
-function cell(img,cols,rows,n,trim=true){const w=img.width/cols,h=img.height/rows,c=canvas(Math.floor(w),Math.floor(h)),ctx=c.getContext('2d',{willReadFrequently:trim});ctx.drawImage(img,(n%cols)*w,Math.floor(n/cols)*h,w,h,0,0,c.width,c.height);if(!trim)return c;
- const d=ctx.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){if(d[(y*c.width+x)*4+3]>32){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}}if(x1<=x0||y1<=y0)return c;const o=canvas(x1-x0+1,y1-y0+1);o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
-function pattern(ctx,tile,width=260){const c=canvas(width*2,width*2),g=c.getContext('2d');for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.save();g.translate((x+(x%2))*width,(y+(y%2))*width);g.scale(x%2?-1:1,y%2?-1:1);g.drawImage(tile,0,0,width,width);g.restore()}return ctx.createPattern(c,'repeat')}
-function bakeGround(tiles,riverX){const c=canvas(W*S,H*S),ctx=c.getContext('2d');const [grass,trail,water,metal]=tiles.map((t,i)=>pattern(ctx,t,i===3?230:288));const X=x=>(x+OX)*S,Z=z=>(z+OZ)*S;ctx.fillStyle=grass;ctx.fillRect(0,0,c.width,c.height);
- // Broad weathered terrain tones, base yard, and curved paths.
- const glow=ctx.createLinearGradient(0,0,c.width,c.height);glow.addColorStop(0,'#113c3433');glow.addColorStop(.5,'#d9bb6b00');glow.addColorStop(1,'#cfa86a45');ctx.fillStyle=glow;ctx.fillRect(0,0,c.width,c.height);
- function road(points,width,fill){ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();points.forEach(([x,z],i)=>i?ctx.lineTo(X(x),Z(z)):ctx.moveTo(X(x),Z(z)));ctx.strokeStyle='#3d422b4d';ctx.lineWidth=(width+.55)*S;ctx.stroke();ctx.strokeStyle=fill;ctx.lineWidth=width*S;ctx.stroke()}
- // Irregular, softly blended trail edges: join the outlines before filling, so intersections have no borders.
- ctx.beginPath();
- function outline(points,w,phase){const side=(sign)=>points.map(([x,z],i)=>{const prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)],dx=next[0]-prev[0],dz=next[1]-prev[1],l=Math.hypot(dx,dz)||1,r=w/2+.15*Math.sin(i*1.64+phase)+.12*Math.sin(i*.49);return [X(x-dz/l*r*sign),Z(z+dx/l*r*sign)]});const poly=[...side(1),...side(-1).reverse()];poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath()}
- for(const z of [-8,17])outline(Array.from({length:95},(_,i)=>[-47+i,z+(z<0?-.6:.9)*Math.sin((-47+i)*(z<0?.18:.14))]),2.9,z);
- outline(Array.from({length:35},(_,i)=>[-14-.8*Math.sin((i-13)*.22),i-13]),2.45,3);
- ctx.save();ctx.shadowColor='#947b4b99';ctx.shadowBlur=13;ctx.fillStyle=trail;ctx.fill();ctx.restore();
- ctx.save();ctx.beginPath();[ [15,-22],[38,-22],[40,-19],[40,6],[37,8.5],[15,8.5],[14,4],[14,-19] ].forEach(([x,z],i)=>i?ctx.lineTo(X(x),Z(z)):ctx.moveTo(X(x),Z(z)));ctx.closePath();ctx.clip();ctx.fillStyle=metal;ctx.fillRect(X(13),Z(-24),28*S,35*S);ctx.strokeStyle='#d2a85d99';ctx.lineWidth=.09*S;ctx.setLineDash([.32*S,.32*S]);for(const z of [-10,-5,0,5]){ctx.beginPath();ctx.moveTo(X(15),Z(z));ctx.lineTo(X(39),Z(z));ctx.stroke()}ctx.restore();
- const river=Array.from({length:79},(_,i)=>[riverX(i-39),i-39]);road(river,6.9,trail);road(river,5.6,water);
- // A subtly shaded edge defines land and water contours without hiding the hand-painted textures.
- ctx.strokeStyle='#d6c19166';ctx.lineWidth=.045*S;for(const side of [-1,1]){ctx.beginPath();river.forEach(([x,z],i)=>i?ctx.lineTo(X(x+side*2.87),Z(z)):ctx.moveTo(X(x+side*2.87),Z(z)));ctx.stroke()}
- return c
+function cell(img,cols,rows,n,trim=true){
+ const w=img.width/cols,h=img.height/rows,c=canvas(Math.floor(w),Math.floor(h)),ctx=c.getContext('2d',{willReadFrequently:trim});ctx.drawImage(img,(n%cols)*w,Math.floor(n/cols)*h,w,h,0,0,c.width,c.height);if(!trim)return c;
+ const d=ctx.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;
+ for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){if(d[(y*c.width+x)*4+3]>32){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}}
+ if(x1<=x0||y1<=y0)return c;const o=canvas(x1-x0+1,y1-y0+1);o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o
 }
 export async function createIllustrationRenderer(stage,T,riverX){
- const [terrain,...sheets]=await Promise.all(['terrain','props','actors','extra'].map(k=>image('./art/'+k+'.webp')));
- const images={};Object.values(names).forEach(([cols,rows,list],i)=>list.forEach((k,n)=>images[k]=cell(sheets[i],cols,rows,n)));
+ const [terrain,props,actors,extra,heroMotion,creatureMotion,rideMotion,anchors]=await Promise.all([
+  ...['terrain','props','actors','extra','hero-motion','creature-motion','ride-motion'].map(k=>image('./art/'+k+'.webp')),
+  fetch('./art/motion-anchors.json').then(r=>{if(!r.ok)throw Error('动作锚点加载失败');return r.json()})
+ ]);
+ const images={};[props,actors,extra].forEach((sheet,i)=>{const [cols,rows,list]=Object.values(names)[i];list.forEach((k,n)=>images[k]=cell(sheet,cols,rows,n))});
+ const heroFrames=Array.from({length:16},(_,i)=>cell(heroMotion,4,4,i,false)),creatureFrames=Array.from({length:12},(_,i)=>cell(creatureMotion,4,3,i,false)),rideFrames=Array.from({length:4},(_,i)=>cell(rideMotion,4,1,i,false));
  const portrait=canvas(128,128),portraitCtx=portrait.getContext('2d'),hero=images.hero;
- const crop=hero.height*.33,headX=hero.width*.57-crop*.5;portraitCtx.drawImage(hero,headX,0,crop,crop,0,0,128,128);images.portrait=portrait;
+ const crop=hero.height*.34,headX=hero.width*.56-crop*.5;portraitCtx.drawImage(hero,headX,0,crop,crop,0,0,128,128);images.portrait=portrait;
  const urls={};const assetURL=key=>images[key]?(urls[key]??=images[key].toDataURL('image/webp',.88)):null;
- const ground=bakeGround(Array.from({length:4},(_,i)=>cell(terrain,2,2,i,false)),riverX);
- const domElement=canvas(1,1),ctx=domElement.getContext('2d',{alpha:false});stage.append(domElement);let ratio=Math.min(devicePixelRatio||1,1.5),width=1,height=1,hitboxes=[],frames=0;const info={render:{calls:0}};
- const vec=new T.Vector3(),p0=new T.Vector3(),pX=new T.Vector3(),pZ=new T.Vector3();
+ const ground=createGroundChunks(Array.from({length:4},(_,i)=>cell(terrain,2,2,i,false)),riverX,MAP);
+ const domElement=canvas(1,1),ctx=domElement.getContext('2d',{alpha:false});stage.append(domElement);
+ let ratio=Math.min(devicePixelRatio||1,1.5),width=1,height=1,hitboxes=[];
+ const info={render:{calls:0,heroFrame:'idle',groundChunks:{}}},vec=new T.Vector3(),p0=new T.Vector3();
  const color=n=>'#'+(n??0xffffff).toString(16).padStart(6,'0');
  function screen(camera,x,y,z){vec.set(x,y,z).project(camera);return{x:(vec.x*.5+.5)*width,y:(.5-vec.y*.5)*height}}
- function drawSprite(key,x,y,h,flip=false,w=null,tilt=0){const im=images[key];if(!im)return;const sw=w??h*im.width/im.height;ctx.save();ctx.translate(x,y);if(tilt)ctx.rotate(tilt);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-sw/2,-h,sw,h);ctx.restore();return sw}
- function render(scene,camera){
-  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#32483d';ctx.fillRect(0,0,width,height);
-  const a=screen(camera,-OX,0,-OZ),b=screen(camera,-OX+1,0,-OZ),c=screen(camera,-OX,0,-OZ+1);
-  ctx.save();ctx.transform((b.x-a.x)/S,(b.y-a.y)/S,(c.x-a.x)/S,(c.y-a.y)/S,a.x,a.y);ctx.drawImage(ground,0,0);ctx.restore();
-  const scale=height/(camera.top-camera.bottom),staticGround=[],sprites=[],rings=[],fx=[];hitboxes=[];scene.updateMatrixWorld(true);
-  scene.traverseVisible(o=>{const art=o.userData.art,ring=o.userData.ring,effect=o.userData.effect;if(!art&&!ring&&!effect)return;o.getWorldPosition(p0);const point=screen(camera,p0.x,p0.y,p0.z);if(point.x<-scale*8||point.x>width+scale*8||point.y<-scale*4||point.y>height+scale*8)return;const entry={o,art,ring,effect,p:point,x:p0.x,y:p0.y,z:p0.z};if(art?.ground)staticGround.push(entry);else if(ring)rings.push(entry);else if(effect)fx.push(entry);else sprites.push(entry)});
-  // The footprint of a bridge uses the same world coordinates as collision.
-  for(const {art,p} of staticGround){const w=art.w*scale,h=art.h*scale*.73;/* flat sprite aligned with X axis */ctx.save();ctx.translate(p.x,p.y+scale*.15);ctx.scale(-1,1);const im=images[art.key];ctx.drawImage(im,-w/2,-h*.48,w,h);ctx.restore()}
-  for(const {o,p,ring} of rings){ctx.save();ctx.globalAlpha=o.material.opacity;ctx.strokeStyle=color(o.material.color);ctx.lineWidth=Math.max(1,scale*.052);ctx.beginPath();ctx.ellipse(p.x,p.y,ring*scale,ring*scale*.57,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
-  sprites.sort((a,b)=>a.p.y-b.p.y);
-  for(const {o,art,p,x,y,z} of sprites){const sc=o.scale.x,base=art.h*scale*sc,h=base*(art.body?.scale.x||1);const bob=(art.body?.position.y||0)*scale;const artKey=art.key;let flip=art.flip||false,tilt=0;if(art.actor){flip=Math.sin(o.rotation.y)*.776-Math.cos(o.rotation.y)*.63<0;tilt=artKey==='hero'&&o.userData.moving?Math.sin(frames*.24)*.026:0}
-    const groundP=screen(camera,x,0,z);ctx.save();ctx.globalAlpha=.24;ctx.fillStyle='#1e2d25';ctx.beginPath();ctx.ellipse(groundP.x,groundP.y,Math.min(base*.22,scale*1.1),Math.min(base*.095,scale*.45),0,0,Math.PI*2);ctx.fill();ctx.restore();
-    const w=drawSprite(artKey,p.x,p.y-bob,h,flip,null,tilt);
-    if(artKey==='hero'&&o.userData.weapon){const sign=flip?-1:1,ay=p.y-h*.40-bob,ax=p.x+sign*w*.32;const attack=o.userData.attack||0;drawSprite(o.userData.weapon,ax,ay+h*.14,h*.72,flip,null,sign*(attack?Math.sin(attack*10)*.6:0))}
-    if(o.userData.enemy||o.userData.npc)hitboxes.push({object:o,x:p.x-w/2,y:p.y-h-bob,w,h});
-  }
-  for(const {o,p,effect} of fx){const alpha=effect.material.opacity,rad=scale*o.scale.x;const col=color(effect.material.color);ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineCap='round';ctx.shadowColor=col;ctx.shadowBlur=10;ctx.lineWidth=Math.max(1.5,rad*.09);ctx.beginPath();if(effect.kind==='orb'){ctx.arc(p.x,p.y,Math.max(3,rad*.13),0,Math.PI*2);ctx.fill()}else if(effect.kind==='slash'){ctx.translate(p.x,p.y-scale*.6);ctx.rotate(o.rotation.y*.5);ctx.ellipse(0,0,rad*.85,rad*.5,-.4,-1.8,1.05);ctx.stroke()}else{ctx.ellipse(p.x,p.y,rad,rad*.54,0,0,Math.PI*2);ctx.stroke()}ctx.restore()}
-  info.render.calls=sprites.length+staticGround.length+rings.length+fx.length+1;frames++;
+ function drawSprite(key,x,y,h,flip=false){const im=images[key];if(!im)return 0;const w=h*im.width/im.height;ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();return w}
+ // Frames include transparent padding. Drawing at a fixed height and the
+ // same foot baseline avoids rescaling poses, jitter, or sliding between frames.
+ function drawFrame(im,x,y,h,flip,tilt=0){const H=h/.87,W=H*im.width/im.height,top=-H+H*12/im.height;
+  ctx.save();ctx.translate(x,y);if(tilt)ctx.rotate(tilt);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-W/2,top,W,H);ctx.restore();return {W,H,top}}
+ function drawWeapon(key,x,y,frame,frameBox,flip,h,attack,pose){const im=images[key];if(!im)return;const a=anchors[frame]||[.58,.53],sign=flip?-1:1;
+  const hx=x+sign*(a[0]-.5)*frameBox.W,hy=y+frameBox.top+a[1]*frameBox.H;
+  const lengths={blade:.70,hammer:.72,rune:.43,staff:.82};const H=h*(lengths[key]||.65),W=H*im.width/im.height;const step=frame%4;
+  let tilt=key==='rune'?.52:key==='staff'?.34:.28;
+  if(attack){tilt=pose==='blade'?[-1.45,-.42,.84,.34][step]:pose==='hammer'?[-1.25,-.38,1.05,.40][step]:key==='rune'?[.60,.78,.12,.60][step]:[.10,.40,-.65,.26][step]}
+  ctx.save();ctx.translate(hx,hy);ctx.scale(sign,1);ctx.rotate(tilt);ctx.drawImage(im,-W*(key==='rune'?.27:.17),-H*(key==='rune'?.76:.84),W,H);ctx.restore();
  }
- return {domElement,info,render,assetURL,getPixelRatio:()=>ratio,setPixelRatio:v=>ratio=v,setSize(w,h){width=w;height=h;domElement.width=Math.round(w*ratio);domElement.height=Math.round(h*ratio)},pick(x,y){for(let i=hitboxes.length-1;i>=0;i--){const h=hitboxes[i];if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)return h.object}return null}};
+ function maskBoundary(camera){
+  // Beyond the padded map, fade terrain into the surrounding atmospheric
+  // colour so an explorer at the edge sees a misty boundary, not a hard seam.
+  const X=MAP.halfX+MAP.padding,Z=MAP.halfZ+MAP.padding;
+  const a=screen(camera,0,0,0),b=screen(camera,1,0,0),c=screen(camera,0,0,1);
+  ctx.save();ctx.transform(b.x-a.x,b.y-a.y,c.x-a.x,c.y-a.y,a.x,a.y);
+  for(const side of [-1,1]){
+   const gx=ctx.createLinearGradient(side*(X-6),0,side*X,0);
+   gx.addColorStop(0,'rgba(60,87,72,0)');gx.addColorStop(1,'#3c5748');ctx.fillStyle=gx;
+   ctx.fillRect(side<0?-X-1:X-6,-Z-1,7,Z*2+2);
+   const gz=ctx.createLinearGradient(0,side*(Z-6),0,side*Z);
+   gz.addColorStop(0,'rgba(60,87,72,0)');gz.addColorStop(1,'#3c5748');ctx.fillStyle=gz;
+   ctx.fillRect(-X-1,side<0?-Z-1:Z-6,X*2+2,7);
+  }ctx.restore();
+ }
+ function drawFog(fx,fy,scale){
+  // Dark atmospheric fog at the edge, not luminous cloud blobs. The minimap
+  // separately persists explored cells rather than revealing the whole world.
+  const outer=scale*20.5,inner=scale*9.5,g=ctx.createRadialGradient(fx,fy,inner,fx,fy,outer);
+  g.addColorStop(0,'rgba(15,33,36,0)');g.addColorStop(.58,'rgba(15,33,36,.10)');g.addColorStop(1,'rgba(14,31,34,.51)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,width,height);
+ }
+ function render(scene,camera){
+  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#3c5748';ctx.fillRect(0,0,width,height);
+  ground.draw(ctx,screen,camera,width,height);maskBoundary(camera);
+  const scale=height/(camera.top-camera.bottom),staticGround=[],sprites=[],rings=[],fx=[];let heroPosition={x:width/2,y:height/2};hitboxes=[];scene.updateMatrixWorld(true);
+  scene.traverseVisible(o=>{const art=o.userData.art,ring=o.userData.ring,effect=o.userData.effect;if(!art&&!ring&&!effect)return;o.getWorldPosition(p0);const p=screen(camera,p0.x,p0.y,p0.z);if(art?.key==='hero')heroPosition=screen(camera,p0.x,0,p0.z);
+   if(p.x<-scale*8||p.x>width+scale*8||p.y<-scale*4||p.y>height+scale*8)return;const entry={o,art,ring,effect,p,x:p0.x,y:p0.y,z:p0.z,groundY:p0.y?screen(camera,p0.x,0,p0.z).y:p.y};if(art?.ground)staticGround.push(entry);else if(ring)rings.push(entry);else if(effect)fx.push(entry);else sprites.push(entry)});
+  for(const {art,p} of staticGround){const w=art.w*scale,h=art.h*scale*.73;ctx.save();ctx.translate(p.x,p.y+scale*.15);ctx.scale(-1,1);const im=images[art.key];ctx.drawImage(im,-w/2,-h*.48,w,h);ctx.restore()}
+  for(const {o,p,ring} of rings){ctx.save();ctx.globalAlpha=o.material.opacity;ctx.strokeStyle=color(o.material.color);ctx.lineWidth=Math.max(1,scale*.052);ctx.beginPath();ctx.ellipse(p.x,p.y,ring*scale,ring*scale*.57,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+  // Sort by ground footprint rather than airborne body position: foreground
+  // tree canopies naturally cover the character, including riders and pets.
+  sprites.sort((a,b)=>a.groundY-b.groundY);
+  for(const {o,art,p,x,z} of sprites){
+   const key=art.key,motion=o.userData.motion||{kind:'idle',cycle:0},heroActor=key==='hero';
+   if(heroActor&&motion.kind==='ride')continue; // mounted rider is one complete animated sprite.
+   const base=art.h*scale*o.scale.x,h=base*(art.body?.scale.x||1);
+   const angle=o.rotation.y,flip=art.actor?Math.sin(angle)*.776-Math.cos(angle)*.63<0:!!art.flip;
+   const back=Math.sin(angle)*.63+Math.cos(angle)*.776<0;
+   const groundP=screen(camera,x,0,z),isFloating=key==='wisp'||key==='drone',bob=(art.body?.position.y||0)*scale;
+   if(!art.static||key==='tree'||key==='pine'||key==='purpleTree'||key==='hut'||key==='lab'){ctx.save();ctx.globalAlpha=art.static?.14:.22;ctx.fillStyle='#20372b';ctx.beginPath();ctx.ellipse(groundP.x,groundP.y,Math.min(base*.25,scale*1.1),Math.min(base*.09,scale*.45),0,0,Math.PI*2);ctx.fill();ctx.restore()}
+   let w=0,spriteH=h,by=p.y-bob;
+   if(heroActor){
+    const attack=motion.kind==='attack',step=Math.min(3,Math.floor((motion.progress||0)*4)),walk=Math.floor((motion.cycle||0)*4)%4;
+    const frame=attack?(motion.pose==='blade'||motion.pose==='hammer'?8:12)+step:motion.kind==='walk'?(back?4:0)+walk:back?5:11;
+    const box=drawFrame(heroFrames[frame],p.x,p.y,h,flip);w=box.W;spriteH=box.H;by=p.y;
+    const weapon=attack&&motion.pose!=='skill'?motion.pose:motion.weapon||o.userData.weapon;
+    if(weapon&&(!attack||motion.pose!=='skill'))drawWeapon(weapon,p.x,p.y,frame,box,flip,h,attack,motion.pose);
+    info.render.heroFrame='hero-'+frame;
+   }else if(key==='mount'){
+    const step=motion.kind==='walk'?[1,3,2,0][Math.floor((motion.cycle||0)*4)%4]:0;
+    const box=drawFrame(rideFrames[step],p.x,p.y,h*1.19,flip);w=box.W;spriteH=box.H;info.render.heroFrame='ride-'+step;
+   }else if(key==='fen'||key==='beetle'){
+    const row=key==='fen'?0:1;
+    const step=motion.kind==='attack'?((motion.progress||0)<.15?0:((motion.progress||0)<.77?3:0)):motion.kind==='walk'?[1,0,2,0][Math.floor((motion.cycle||0)*4)%4]:0;
+    const box=drawFrame(creatureFrames[row*4+step],p.x,p.y,h,flip);w=box.W;spriteH=box.H;by=p.y;
+   }else if(isFloating){
+    // A flying creature has no walking legs. Let it hover and visibly dip
+    // forward during its attack rather than depicting an impossible walk.
+    const im=images[key],float=scale*.26;
+    by=p.y-bob-float;const lunge=motion.kind==='attack'?Math.sin((motion.progress||0)*Math.PI):0;
+    ctx.save();ctx.translate(p.x+(flip?-1:1)*scale*.22*lunge,by);ctx.rotate((flip?-1:1)*lunge*.17);if(flip)ctx.scale(-1,1);w=h*im.width/im.height;ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
+   }else w=drawSprite(key,p.x,by,h,flip);
+   if(o.userData.enemy||o.userData.npc)hitboxes.push({object:o,x:p.x-w/2,y:by-spriteH,w,h:spriteH});
+  }
+  drawFog(heroPosition.x,heroPosition.y,scale);
+  for(const {o,p,effect,x,z} of fx){
+   const alpha=effect.material.opacity,rad=scale*o.scale.x,col=color(effect.material.color);
+   ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineCap='round';ctx.lineWidth=Math.max(1.5,rad*.083);ctx.beginPath();
+   if(effect.kind==='orb'){ctx.arc(p.x,p.y,Math.max(3,rad*.13),0,Math.PI*2);ctx.fill();ctx.globalAlpha*=.50;ctx.beginPath();ctx.arc(p.x,p.y,rad*.20,0,Math.PI*2);ctx.stroke()}
+   else if(effect.kind==='slash'){const target=screen(camera,x+Math.sin(o.rotation.y),0,z+Math.cos(o.rotation.y)),angle=Math.atan2(target.y-p.y,target.x-p.x);ctx.translate(p.x,p.y-scale*.61);ctx.rotate(angle);ctx.beginPath();ctx.ellipse(rad*.28,0,rad*.80,rad*.52,0,-1.38,1.38);ctx.stroke();ctx.globalAlpha*=.42;ctx.lineWidth*=.55;ctx.beginPath();ctx.ellipse(rad*.28,0,rad*.96,rad*.63,0,-1.13,1.13);ctx.stroke()}
+   else{ctx.ellipse(p.x,p.y,rad,rad*.54,0,0,Math.PI*2);ctx.stroke()}
+   ctx.restore()
+  }
+  info.render.calls=sprites.length+staticGround.length+rings.length+fx.length+ground.visibleCount;
+  info.render.groundChunks={loaded:ground.loadedCount,visible:ground.visibleCount,total:ground.totalCount,baked:ground.bakedCount};
+ }
+ return {domElement,info,render,assetURL,getPixelRatio:()=>ratio,setPixelRatio:v=>ratio=v,setSize(w,h){width=w;height=h;domElement.width=Math.round(w*ratio);domElement.height=Math.round(h*ratio);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'},pick(x,y){for(let i=hitboxes.length-1;i>=0;i--){const h=hitboxes[i];if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)return h.object}return null}};
 }
